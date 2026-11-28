@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planner-cache-v2';
+const CACHE_NAME = 'planner-cache-v1.2';
 const CORE_ASSETS = [
   './',
   './index.html',
