@@ -4,7 +4,7 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './icon.png',
-  './bg.jpg'
+  './bg.jpeg'
 ];
 
 // 1. 설치 시 기본 파일 미리 저장
