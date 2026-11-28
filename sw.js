@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planner-cache-v1';
+const CACHE_NAME = 'planner-cache-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. 새 버전 활성화 시 이전 캐시 정리
+// 2. 새 버전 활성화 시 이전 캐시(v1 등) 정리
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -27,7 +27,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. 요청 가로채기 (온라인: 최신본 로드 후 캐시 갱신 / 오프라인: 캐시 반환)
+// 3. 캐시 즉시 반환 + 백그라운드 최신화 (로딩 속도 최적화)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -38,19 +38,32 @@ self.addEventListener('fetch', (event) => {
   if (!isSameOrigin && !isCdnLib) return;
 
   event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && (networkRes.status === 200 || networkRes.type === 'opaque')) {
-          const resClone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-        }
-        return networkRes;
-      })
-      .catch(() => {
-        return caches.match(req).then((cached) => {
-          if (cached) return cached;
-          if (req.mode === 'navigate') return caches.match('./index.html');
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.match(req, { ignoreSearch: true }).then((matched) => {
+        const cachedPromise = matched
+          ? Promise.resolve(matched)
+          : (req.mode === 'navigate' ? cache.match('./index.html') : Promise.resolve(undefined));
+
+        return cachedPromise.then((cachedRes) => {
+          const fetchPromise = fetch(req)
+            .then((networkRes) => {
+              if (networkRes && (networkRes.status === 200 || networkRes.type === 'opaque')) {
+                cache.put(req, networkRes.clone());
+                if (req.mode === 'navigate') {
+                  cache.put('./index.html', networkRes.clone());
+                }
+              }
+              return networkRes;
+            })
+            .catch(() => cachedRes);
+
+          if (cachedRes) {
+            event.waitUntil(fetchPromise);
+            return cachedRes;
+          }
+          return fetchPromise;
         });
-      })
+      });
+    })
   );
 });
