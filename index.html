@@ -3649,7 +3649,7 @@ if(bgColorInput) bgColorInput.value = savedBgColor;
 } else if (savedBgPattern) {
 applyBackground(savedBgPattern, false);
 } else if (!isBgCleared) {
-applyBackground('스크린샷 2026-10-20 20.28.45.jpg', true);
+applyBackground('./bg.jpg', false);
 } else {
 applyDarkMode(isDarkMode);
 }
@@ -7040,13 +7040,14 @@ document.addEventListener('DOMContentLoaded', initApp);
 initApp();
 }
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('./sw.js').catch(() => {});
+});
 }
 </script>
 </body>
 </html>
+
 
 
 
