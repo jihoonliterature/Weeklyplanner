@@ -10,10 +10,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="주간 계획표">
 <meta name="theme-color" content="#513D86">
-<!-- 1차: WebRTC P2P 통신을 위한 PeerJS 라이브러리 (비동기 로드) -->
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<!-- 2차(방화벽 우회): HTTPS 443 웹소켓 기반 실시간 중계용 MQTT.js 라이브러리 (비동기 로드) -->
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js" defer></script>
 <style>
 :root {
 --bg-color: #f8f9fa;
@@ -6744,6 +6740,37 @@ if (statusEl) statusEl.textContent = '듀얼 보안 채널 연결 중...';
 }
 }
 
+let syncLibsLoadPromise = null;
+function loadExternalScriptOnce(src, checkLoaded) {
+if (checkLoaded()) return Promise.resolve(true);
+return new Promise((resolve) => {
+const existing = document.querySelector(`script[src="${src}"]`);
+if (existing) existing.remove();
+const s = document.createElement('script');
+s.src = src;
+s.async = true;
+s.onload = () => resolve(true);
+s.onerror = () => { s.remove(); resolve(false); };
+document.head.appendChild(s);
+});
+}
+async function ensureSyncLibrariesLoaded() {
+if (typeof Peer !== 'undefined' && typeof mqtt !== 'undefined') return;
+if (!syncLibsLoadPromise) {
+syncLibsLoadPromise = Promise.all([
+loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', () => typeof Peer !== 'undefined'),
+loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js', () => typeof mqtt !== 'undefined')
+]).finally(() => {
+syncLibsLoadPromise = null;
+});
+}
+await syncLibsLoadPromise;
+}
+window.addEventListener('online', () => {
+if (!isAirplaneMode && currentRoomNumber && currentPassword && (typeof Peer === 'undefined' || typeof mqtt === 'undefined')) {
+startDualSyncEngine(currentRoomNumber, currentPassword);
+}
+});
 async function startDualSyncEngine(roomNumber, password) {
 const cleanRoom = (roomNumber || '').trim().toUpperCase();
 const cleanPass = (password || '').trim();
@@ -6766,8 +6793,12 @@ await idbSet('study_sync_room_password', currentPassword);
 populateYDocFromLocal(false);
 
 if (!isAirplaneMode) {
+const targetRoomHash = currentRoomHash;
+await ensureSyncLibrariesLoaded();
+if (!isAirplaneMode && currentRoomHash === targetRoomHash) {
 initPeerJsSlotMesh(0);
 initMqttDualEngine();
+}
 }
 updateSyncStatusBadge();
 return true;
