@@ -2,10 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=34d962c7-b8e8-4c0c-a340-25c05dda4697
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>주간 계획표</title>
 <link rel="manifest" href="./manifest.json">
@@ -15,6 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="주간 계획표">
 <meta name="theme-color" content="#513D86">
 <style>
+@font-face {
+  font-family: 'Nanum Myeongjo';
+  src: url('./NanumMyeongjo.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
 --bg-color: #f8f9fa;
 --card-bg: #ffffff;
@@ -1675,6 +1678,49 @@ class="story-sheet"
 </div>
 </div>
 
+<!-- 일기 글자 설정 (기기별 로컬 전용 · 동기화 제외) -->
+<div class="settings-sub-section">
+<div class="toggle-header" onclick="toggleSection('diary-font-section', event)">
+<h3 style="font-size: 0.95rem;">✒️ 일기 글자 설정</h3>
+<span id="diary-font-section-icon" class="toggle-icon">▼</span>
+</div>
+
+<div id="diary-font-section-wrapper" class="toggle-wrapper">
+<div class="toggle-inner">
+<div id="diary-font-section-content" style="display: flex; flex-direction: column; gap: 10px; padding-top: 10px;">
+<p style="font-size: 0.75rem; color: #868e96;">일기 본문에만 적용되며 현재 기기에만 저장됩니다. (동기화 제외)</p>
+
+<div class="form-group" style="margin-bottom: 0;">
+<label style="display: flex; justify-content: space-between; align-items: center;">
+<span>글자 크기</span>
+<span id="diary-font-size-label" style="font-weight: 700; color: var(--primary-color);">16px</span>
+</label>
+<div style="display: flex; align-items: center; gap: 10px;">
+<span style="font-size: 0.75rem; color: var(--subtext-color);">작게</span>
+<input type="range" id="diary-font-size-range" min="12" max="24" step="1" value="16" style="flex: 1; accent-color: var(--primary-color); cursor: pointer;">
+<span style="font-size: 0.75rem; color: var(--subtext-color);">크게</span>
+</div>
+</div>
+
+<div class="form-group" style="margin-bottom: 0;">
+<label for="diary-font-family-select">폰트</label>
+<select id="diary-font-family-select" style="padding: 8px 10px; font-size: 0.88rem; cursor: pointer; -webkit-appearance: auto; appearance: auto;">
+<option value="default">기본 고딕 (시스템 기본)</option>
+<option value="nanum-myeongjo">나눔명조</option>
+<option value="serif">시스템 명조 (바탕 / AppleMyungjo)</option>
+<option value="rounded">둥근 고딕</option>
+<option value="mono">고정폭 (타자기체)</option>
+</select>
+</div>
+
+<div style="display: flex; justify-content: flex-end;">
+<button type="button" id="btn-reset-diary-font" class="btn-cancel" style="width: auto; padding: 6px 12px; font-size: 0.8rem;">기본값 복원</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
 <!-- 2. 배경 패턴(테마) 설정 -->
 <div class="settings-sub-section">
 <div class="toggle-header" onclick="toggleSection('bg-section', event)"><h3 style="font-size: 0.95rem;">🎨 배경 패턴(테마) 설정</h3><span id="bg-section-icon" class="toggle-icon">▼</span></div>
@@ -3003,22 +3049,6 @@ if (!/^[0-9]$/.test(e.key)) e.preventDefault();
 inputEl.addEventListener('input', () => { if (!isComposing) cleanNumeric(); });
 }
 
-function ebBindTextOnlyInput(inputEl, onUserEdit) {
-if (!inputEl) return;
-let isComposing = false;
-inputEl.addEventListener('compositionstart', () => { isComposing = true; });
-const cleanNoDigits = () => {
-const cleaned = inputEl.value.replace(/[0-9]/g, '');
-if (inputEl.value !== cleaned) inputEl.value = cleaned;
-if (typeof onUserEdit === 'function') onUserEdit();
-};
-inputEl.addEventListener('compositionend', () => { isComposing = false; cleanNoDigits(); });
-inputEl.addEventListener('keydown', (e) => {
-if (!e.ctrlKey && !e.metaKey && /^[0-9]$/.test(e.key)) e.preventDefault();
-});
-inputEl.addEventListener('input', () => { if (!isComposing) cleanNoDigits(); });
-}
-
 function ebTriggerPrimaryBtnAndAction() {
 if (!ebPrimaryActionBtn) return;
 ebPrimaryActionBtn.classList.add('is-pressed');
@@ -3037,7 +3067,7 @@ ebHandlePrimaryAction();
 function ebHandlePrimaryAction() {
 if (isApplyingRemoteSync || isWipingInProgress) return;
 const amountVal = ebParseDigits(ebAmountInput.value);
-const purposeVal = ebPurposeInput.value.replace(/[0-9]/g, '').trim();
+const purposeVal = ebPurposeInput.value.trim();
 
 if (ebState.page1Mode === 'confirm' && amountVal === 0 && purposeVal === '') {
 ebShowPage(2);
@@ -3453,7 +3483,9 @@ ebBindNumericOnlyInput(ebAmountInput, () => {
 ebUpdateAmountSettledState();
 switchToEnter();
 });
-ebBindTextOnlyInput(ebPurposeInput, switchToEnter);
+if (ebPurposeInput) {
+ebPurposeInput.addEventListener('input', switchToEnter);
+}
 ebBindNumericOnlyInput(ebBudgetModalInput);
 
 if (ebAmountInput) {
@@ -3640,6 +3672,10 @@ lastResetEpoch = await idbGet('study_last_reset_epoch') || 0;
 isDarkMode = await idbGet('study_dark_mode') === 'true';
 savedBgColor = await idbGet('study_bg_color');
 savedBgPattern = await idbGet('study_bg_pattern');
+const savedDiaryFontSize = await idbGet('local_diary_font_size') || localStorage.getItem('local_diary_font_size');
+const savedDiaryFontFamily = await idbGet('local_diary_font_family') || localStorage.getItem('local_diary_font_family');
+initDiaryFontControls();
+applyDiaryFontSettings(savedDiaryFontSize || 16, savedDiaryFontFamily || 'default');
 
 swTargetTimeInput.value = await idbGet('sw_target_time') || '';
 
@@ -3924,10 +3960,8 @@ if (deleteModalEl) deleteModalEl.style.display = 'none';
 if (wordInputEl) wordInputEl.blur();
 if (storyTextareaEl) storyTextareaEl.blur();
 
-// 접을 때 첫 페이지 버튼이 '보기'였다면 '저장'으로 변경하고 첫 페이지로 전환
-if (appState.page1ButtonMode === 'view') {
-setPage1ButtonMode('save');
-}
+// 접을 때 첫 페이지 버튼을 '보기'로 초기화하고 첫 페이지로 전환
+setPage1ButtonMode('view');
 showPage(1);
 }
 if (sectionId === 'expense-book-section') {
@@ -3951,7 +3985,8 @@ renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.get
 goToDiaryIntro();
 }
 if (sectionId === 'word-collector-section') {
-// 다시 펼쳤을 때 항상 첫 페이지가 보이도록 설정
+// 다시 펼쳤을 때 항상 첫 페이지와 '보기' 버튼이 보이도록 설정
+setPage1ButtonMode('view');
 showPage(1);
 }
 if (sectionId === 'expense-book-section') {
@@ -5157,6 +5192,78 @@ document.body.style.backgroundImage = 'none';
 document.body.style.backgroundColor = color;
 }
 });
+}
+
+const DIARY_FONT_MAP = {
+default: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif',
+'nanum-myeongjo': '"Nanum Myeongjo", "AppleMyungjo", "Batang", Georgia, serif',
+serif: '"AppleMyungjo", "Batang", Georgia, serif',
+rounded: 'ui-rounded, "SF Pro Rounded", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "D2Coding", monospace'
+};
+let diaryFontSize = 16;
+let diaryFontFamily = 'default';
+
+function applyDiaryFontSettings(size, family) {
+const validSize = Math.min(24, Math.max(12, parseInt(size, 10) || 16));
+const validFamily = DIARY_FONT_MAP[family] ? family : 'default';
+diaryFontSize = validSize;
+diaryFontFamily = validFamily;
+
+const fontStack = DIARY_FONT_MAP[validFamily];
+const bodyEl = document.getElementById('diary-body-text');
+const fullEl = document.getElementById('fullscreen-diary-text');
+
+if (bodyEl) {
+bodyEl.style.fontSize = `${validSize}px`;
+bodyEl.style.fontFamily = fontStack;
+}
+if (fullEl) {
+fullEl.style.fontSize = `${validSize}px`;
+fullEl.style.fontFamily = fontStack;
+}
+
+const rangeEl = document.getElementById('diary-font-size-range');
+const labelEl = document.getElementById('diary-font-size-label');
+const selectEl = document.getElementById('diary-font-family-select');
+if (rangeEl) rangeEl.value = String(validSize);
+if (labelEl) labelEl.textContent = `${validSize}px`;
+if (selectEl) selectEl.value = validFamily;
+}
+
+function initDiaryFontControls() {
+const rangeEl = document.getElementById('diary-font-size-range');
+const selectEl = document.getElementById('diary-font-family-select');
+const resetBtn = document.getElementById('btn-reset-diary-font');
+
+if (rangeEl && !rangeEl.dataset.bound) {
+rangeEl.dataset.bound = 'true';
+rangeEl.addEventListener('input', (e) => {
+const nextSize = parseInt(e.target.value, 10) || 16;
+applyDiaryFontSettings(nextSize, diaryFontFamily);
+idbSet('local_diary_font_size', diaryFontSize);
+localStorage.setItem('local_diary_font_size', String(diaryFontSize));
+});
+}
+if (selectEl && !selectEl.dataset.bound) {
+selectEl.dataset.bound = 'true';
+selectEl.addEventListener('change', (e) => {
+const nextFamily = e.target.value;
+applyDiaryFontSettings(diaryFontSize, nextFamily);
+idbSet('local_diary_font_family', diaryFontFamily);
+localStorage.setItem('local_diary_font_family', diaryFontFamily);
+});
+}
+if (resetBtn && !resetBtn.dataset.bound) {
+resetBtn.dataset.bound = 'true';
+resetBtn.addEventListener('click', () => {
+applyDiaryFontSettings(16, 'default');
+idbRemove('local_diary_font_size');
+idbRemove('local_diary_font_family');
+localStorage.removeItem('local_diary_font_size');
+localStorage.removeItem('local_diary_font_family');
+});
+}
 }
 
 function applyDarkMode(dark) {
@@ -7089,4 +7196,5 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 
 
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="34d962c7-b8e8-4c0c-a340-25c05dda4697" data-app-host="app.netlify.com" data-account-tier="free"></script>
+
+

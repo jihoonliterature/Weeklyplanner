@@ -1,16 +1,21 @@
-const CACHE_NAME = 'planner-cache-v1.4';
+const CACHE_NAME = 'planner-cache-v1.6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.png',
-  './bg.jpg'
+  './bg.jpeg',
+  './NanumMyeongjo.ttf'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((asset) => cache.add(asset).catch(() => {}))
+      )
+    )
   );
 });
 
@@ -33,8 +38,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 이미지와 manifest는 캐시만 즉시 반환 (매번 재요청 안 함)
-  const isStaticAsset = /\.(png|jpe?g|webp|json)$/i.test(url.pathname);
+  // 이미지, 폰트, manifest는 캐시만 즉시 반환 (매번 재요청 안 함)
+  const isStaticAsset = /\.(png|jpe?g|webp|json|woff2?|ttf|otf)$/i.test(url.pathname);
   if (isStaticAsset) {
     event.respondWith(
       caches.match(req).then((cached) => cached || fetch(req).then((res) => {
