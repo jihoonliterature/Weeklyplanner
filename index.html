@@ -1678,7 +1678,7 @@ class="story-sheet"
 </div>
 </div>
 
-<!-- 일기 글자 설정 (기기별 로컬 전용 · 동기화 제외) -->
+<!-- 일기 글자 설정 -->
 <div class="settings-sub-section">
 <div class="toggle-header" onclick="toggleSection('diary-font-section', event)">
 <h3 style="font-size: 0.95rem;">✒️ 일기 글자 설정</h3>
@@ -1688,7 +1688,6 @@ class="story-sheet"
 <div id="diary-font-section-wrapper" class="toggle-wrapper">
 <div class="toggle-inner">
 <div id="diary-font-section-content" style="display: flex; flex-direction: column; gap: 10px; padding-top: 10px;">
-<p style="font-size: 0.75rem; color: #868e96;">일기 본문에만 적용되며 현재 기기에만 저장됩니다. (동기화 제외)</p>
 
 <div class="form-group" style="margin-bottom: 0;">
 <label style="display: flex; justify-content: space-between; align-items: center;">
@@ -1716,6 +1715,36 @@ class="story-sheet"
 <div style="display: flex; justify-content: flex-end;">
 <button type="button" id="btn-reset-diary-font" class="btn-cancel" style="width: auto; padding: 6px 12px; font-size: 0.8rem;">기본값 복원</button>
 </div>
+
+<div style="border-top: 1px dashed var(--border-color); padding-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+<div class="form-group" style="margin-bottom: 0;">
+<label>본문 글자 색</label>
+<div style="display: flex; align-items: center; gap: 8px;">
+<input type="color" id="diary-text-color-picker" class="color-preview" value="#333333" style="width: 36px; height: 36px; flex-shrink: 0;">
+<input type="text" id="diary-text-color-hex" placeholder="#333333" maxlength="7" style="flex: 1; padding: 7px 10px; font-size: 0.85rem; font-family: monospace; text-transform: uppercase;">
+<button type="button" id="btn-reset-diary-text-color" class="btn-cancel" style="width: auto; padding: 7px 10px; font-size: 0.78rem; white-space: nowrap;">초기화</button>
+</div>
+</div>
+
+<div class="form-group" style="margin-bottom: 0;">
+<label>본문 배경 색</label>
+<div style="display: flex; align-items: center; gap: 8px;">
+<input type="color" id="diary-bg-color-picker" class="color-preview" value="#FDFBF7" style="width: 36px; height: 36px; flex-shrink: 0;">
+<input type="text" id="diary-bg-color-hex" placeholder="#FDFBF7" maxlength="7" style="flex: 1; padding: 7px 10px; font-size: 0.85rem; font-family: monospace; text-transform: uppercase;">
+<button type="button" id="btn-reset-diary-bg-color" class="btn-cancel" style="width: auto; padding: 7px 10px; font-size: 0.78rem; white-space: nowrap;">초기화</button>
+</div>
+</div>
+</div>
+
+<div style="border-top: 1px dashed var(--border-color); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+<label style="margin-bottom: 0;">일기 테마 (<span id="diary-theme-count">0</span>/5)</label>
+<div style="display: flex; gap: 8px;">
+<input type="text" id="diary-theme-name-input" placeholder="테마 이름" maxlength="16" style="flex: 1; padding: 7px 10px; font-size: 0.85rem;">
+<button type="button" id="btn-save-diary-theme" class="btn-primary" style="width: auto; padding: 7px 12px; font-size: 0.8rem; white-space: nowrap;">테마 저장</button>
+</div>
+<div id="diary-theme-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+</div>
+
 </div>
 </div>
 </div>
@@ -3674,8 +3703,24 @@ savedBgColor = await idbGet('study_bg_color');
 savedBgPattern = await idbGet('study_bg_pattern');
 const savedDiaryFontSize = await idbGet('local_diary_font_size') || localStorage.getItem('local_diary_font_size');
 const savedDiaryFontFamily = await idbGet('local_diary_font_family') || localStorage.getItem('local_diary_font_family');
+const savedDiaryTextColor = await idbGet('local_diary_text_color') ?? localStorage.getItem('local_diary_text_color') ?? '';
+const savedDiaryBgColor = await idbGet('local_diary_bg_color') ?? localStorage.getItem('local_diary_bg_color') ?? '';
+const savedDiaryThemes = await idbGet('local_diary_themes');
+if (Array.isArray(savedDiaryThemes)) {
+diaryThemes = savedDiaryThemes.slice(0, 5);
+} else {
+try {
+const rawThemes = localStorage.getItem('local_diary_themes');
+if (rawThemes) {
+const parsed = JSON.parse(rawThemes);
+if (Array.isArray(parsed)) diaryThemes = parsed.slice(0, 5);
+}
+} catch (_) {}
+}
 initDiaryFontControls();
 applyDiaryFontSettings(savedDiaryFontSize || 16, savedDiaryFontFamily || 'default');
+applyDiaryColorSettings(savedDiaryTextColor, savedDiaryBgColor);
+renderDiaryThemes();
 
 swTargetTimeInput.value = await idbGet('sw_target_time') || '';
 
@@ -5203,6 +5248,16 @@ mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "D2Coding", monosp
 };
 let diaryFontSize = 16;
 let diaryFontFamily = 'default';
+let diaryTextColor = '';
+let diaryBgColor = '';
+let diaryThemes = [];
+
+function normalizeHexColor(val) {
+if (!val) return '';
+let v = String(val).trim().toUpperCase();
+if (!v.startsWith('#')) v = '#' + v;
+return /^#[0-9A-F]{6}$/.test(v) ? v : '';
+}
 
 function applyDiaryFontSettings(size, family) {
 const validSize = Math.min(24, Math.max(12, parseInt(size, 10) || 16));
@@ -5231,10 +5286,110 @@ if (labelEl) labelEl.textContent = `${validSize}px`;
 if (selectEl) selectEl.value = validFamily;
 }
 
+function applyDiaryColorSettings(textColor, bgColor) {
+const validText = normalizeHexColor(textColor);
+const validBg = normalizeHexColor(bgColor);
+diaryTextColor = validText;
+diaryBgColor = validBg;
+
+const bodyEl = document.getElementById('diary-body-text');
+const fullEl = document.getElementById('fullscreen-diary-text');
+const fullModal = document.getElementById('fullscreen-diary-modal');
+const fullModalContent = fullModal ? fullModal.querySelector('.modal-content') : null;
+
+const resolvedText = validText || 'var(--text-color)';
+const resolvedBg = validBg || 'var(--diary-bg)';
+
+if (bodyEl) {
+bodyEl.style.color = resolvedText;
+bodyEl.style.backgroundColor = resolvedBg;
+}
+if (fullEl) {
+fullEl.style.color = resolvedText;
+fullEl.style.backgroundColor = resolvedBg;
+}
+if (fullModal) fullModal.style.background = resolvedBg;
+if (fullModalContent) fullModalContent.style.backgroundColor = resolvedBg;
+
+const textPicker = document.getElementById('diary-text-color-picker');
+const textHex = document.getElementById('diary-text-color-hex');
+const bgPicker = document.getElementById('diary-bg-color-picker');
+const bgHex = document.getElementById('diary-bg-color-hex');
+
+if (textPicker) textPicker.value = validText || '#333333';
+if (textHex && document.activeElement !== textHex) textHex.value = validText;
+if (bgPicker) bgPicker.value = validBg || '#FDFBF7';
+if (bgHex && document.activeElement !== bgHex) bgHex.value = validBg;
+}
+
+function persistDiaryColors() {
+idbSet('local_diary_text_color', diaryTextColor);
+idbSet('local_diary_bg_color', diaryBgColor);
+localStorage.setItem('local_diary_text_color', diaryTextColor);
+localStorage.setItem('local_diary_bg_color', diaryBgColor);
+}
+
+function persistDiaryThemes() {
+idbSet('local_diary_themes', diaryThemes);
+localStorage.setItem('local_diary_themes', JSON.stringify(diaryThemes));
+}
+
+function renderDiaryThemes() {
+const listEl = document.getElementById('diary-theme-list');
+const countEl = document.getElementById('diary-theme-count');
+const saveBtn = document.getElementById('btn-save-diary-theme');
+if (countEl) countEl.textContent = String(diaryThemes.length);
+if (saveBtn) {
+saveBtn.disabled = diaryThemes.length >= 5;
+saveBtn.style.opacity = diaryThemes.length >= 5 ? '0.45' : '1';
+}
+if (!listEl) return;
+
+listEl.innerHTML = diaryThemes.map((t, idx) => `
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--item-bg); border: 1px solid var(--border-color); border-radius: 6px;">
+<div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+<span style="width: 14px; height: 14px; border-radius: 3px; background: ${t.bgColor || '#FDFBF7'}; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0;"></span>
+<span style="width: 14px; height: 14px; border-radius: 50%; background: ${t.textColor || '#333333'}; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0;"></span>
+<span style="font-size: 0.84rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${t.name}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+<button type="button" class="btn-cancel" style="width: auto; padding: 4px 8px; font-size: 0.75rem;" onclick="applyDiaryTheme(${idx})">불러오기</button>
+<button type="button" class="btn-delete" onclick="deleteDiaryTheme(${idx})">삭제</button>
+</div>
+</div>
+`).join('');
+}
+
+window.applyDiaryTheme = function(idx) {
+const t = diaryThemes[idx];
+if (!t) return;
+applyDiaryFontSettings(t.size, t.family);
+applyDiaryColorSettings(t.textColor || '', t.bgColor || '');
+idbSet('local_diary_font_size', diaryFontSize);
+idbSet('local_diary_font_family', diaryFontFamily);
+localStorage.setItem('local_diary_font_size', String(diaryFontSize));
+localStorage.setItem('local_diary_font_family', diaryFontFamily);
+persistDiaryColors();
+};
+
+window.deleteDiaryTheme = function(idx) {
+diaryThemes.splice(idx, 1);
+persistDiaryThemes();
+renderDiaryThemes();
+};
+
 function initDiaryFontControls() {
 const rangeEl = document.getElementById('diary-font-size-range');
 const selectEl = document.getElementById('diary-font-family-select');
 const resetBtn = document.getElementById('btn-reset-diary-font');
+const textPicker = document.getElementById('diary-text-color-picker');
+const textHex = document.getElementById('diary-text-color-hex');
+const resetTextBtn = document.getElementById('btn-reset-diary-text-color');
+const bgPicker = document.getElementById('diary-bg-color-picker');
+const bgHex = document.getElementById('diary-bg-color-hex');
+const resetBgBtn = document.getElementById('btn-reset-diary-bg-color');
+const themeNameInput = document.getElementById('diary-theme-name-input');
+const saveThemeBtn = document.getElementById('btn-save-diary-theme');
 
 if (rangeEl && !rangeEl.dataset.bound) {
 rangeEl.dataset.bound = 'true';
@@ -5262,6 +5417,81 @@ idbRemove('local_diary_font_size');
 idbRemove('local_diary_font_family');
 localStorage.removeItem('local_diary_font_size');
 localStorage.removeItem('local_diary_font_family');
+});
+}
+
+if (textPicker && !textPicker.dataset.bound) {
+textPicker.dataset.bound = 'true';
+textPicker.addEventListener('input', (e) => {
+const hex = e.target.value.toUpperCase();
+if (textHex) textHex.value = hex;
+applyDiaryColorSettings(hex, diaryBgColor);
+persistDiaryColors();
+});
+}
+if (textHex && !textHex.dataset.bound) {
+textHex.dataset.bound = 'true';
+textHex.addEventListener('input', (e) => {
+const valid = normalizeHexColor(e.target.value);
+if (valid) {
+applyDiaryColorSettings(valid, diaryBgColor);
+persistDiaryColors();
+}
+});
+}
+if (resetTextBtn && !resetTextBtn.dataset.bound) {
+resetTextBtn.dataset.bound = 'true';
+resetTextBtn.addEventListener('click', () => {
+if (textHex) textHex.value = '';
+applyDiaryColorSettings('', diaryBgColor);
+persistDiaryColors();
+});
+}
+
+if (bgPicker && !bgPicker.dataset.bound) {
+bgPicker.dataset.bound = 'true';
+bgPicker.addEventListener('input', (e) => {
+const hex = e.target.value.toUpperCase();
+if (bgHex) bgHex.value = hex;
+applyDiaryColorSettings(diaryTextColor, hex);
+persistDiaryColors();
+});
+}
+if (bgHex && !bgHex.dataset.bound) {
+bgHex.dataset.bound = 'true';
+bgHex.addEventListener('input', (e) => {
+const valid = normalizeHexColor(e.target.value);
+if (valid) {
+applyDiaryColorSettings(diaryTextColor, valid);
+persistDiaryColors();
+}
+});
+}
+if (resetBgBtn && !resetBgBtn.dataset.bound) {
+resetBgBtn.dataset.bound = 'true';
+resetBgBtn.addEventListener('click', () => {
+if (bgHex) bgHex.value = '';
+applyDiaryColorSettings(diaryTextColor, '');
+persistDiaryColors();
+});
+}
+
+if (saveThemeBtn && !saveThemeBtn.dataset.bound) {
+saveThemeBtn.dataset.bound = 'true';
+saveThemeBtn.addEventListener('click', () => {
+if (diaryThemes.length >= 5) return;
+const name = (themeNameInput ? themeNameInput.value.trim() : '') || `테마 ${diaryThemes.length + 1}`;
+diaryThemes.push({
+id: 'dt_' + Date.now(),
+name,
+size: diaryFontSize,
+family: diaryFontFamily,
+textColor: diaryTextColor,
+bgColor: diaryBgColor
+});
+if (themeNameInput) themeNameInput.value = '';
+persistDiaryThemes();
+renderDiaryThemes();
 });
 }
 }
