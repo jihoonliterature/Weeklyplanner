@@ -1884,13 +1884,13 @@ class="story-sheet"
 </div>
 
 <!-- 전체 화면 일기 모달 -->
-<div id="fullscreen-diary-modal" class="modal-overlay" onclick="closeFullscreenEditor()">
-<div class="modal-content" style="max-width: 800px; height: 90vh; display: flex; flex-direction: column;" onclick="event.stopPropagation()">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-<h3 style="font-size: 1.1rem; margin: 0;" id="fullscreen-diary-date-label">일기 작성</h3>
-<button type="button" onclick="closeFullscreenEditor()" style="background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-color); outline: none; width: auto; padding: 0;">&times;</button>
+<div id="fullscreen-diary-modal" class="modal-overlay" style="padding: 0; background: var(--diary-bg);" onclick="closeFullscreenEditor()">
+<div class="modal-content" style="max-width: 100%; width: 100%; height: 100vh; height: 100dvh; border-radius: 0; border: none; padding: 0; gap: 0; background-color: var(--diary-bg); display: flex; flex-direction: column;" onclick="event.stopPropagation()">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
+<h3 style="font-size: 1rem; margin: 0;" id="fullscreen-diary-date-label">일기 작성</h3>
+<button type="button" onclick="closeFullscreenEditor()" style="background: transparent; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--text-color); outline: none; width: auto; padding: 0 4px;">&times;</button>
 </div>
-<textarea id="fullscreen-diary-text" style="flex: 1; background-color: var(--diary-bg); color: var(--text-color); font-size: 1.1rem; line-height: 1.6; resize: none; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; outline: none;"></textarea>
+<textarea id="fullscreen-diary-text" style="flex: 1; width: 100%; background-color: var(--diary-bg); color: var(--text-color); font-size: 1.1rem; line-height: 1.6; resize: none; padding: 16px; border: none; border-radius: 0; outline: none;"></textarea>
 </div>
 </div>
 
@@ -7189,12 +7189,3 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
