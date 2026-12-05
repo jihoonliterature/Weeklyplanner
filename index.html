@@ -1114,15 +1114,24 @@ line-height: 1.1;
 transform-origin: center center;
 }
 
-/* 지난 날짜 칸 내부에 뜨는 지출 버튼 */
+/* 지난 날짜 칸 내부에 뜨는 추가 버튼 */
+#expense-book-card .eb-cal-cell:has(.eb-cal-cell-add-btn) {
+background-color: var(--eb-today-blue);
+}
+
+body.dark-mode #expense-book-card .eb-cal-cell:has(.eb-cal-cell-add-btn) {
+background-color: #228be6;
+border-color: #228be6;
+}
+
 #expense-book-card .eb-cal-cell-add-btn {
 position: absolute;
-inset: 0;
-width: 100%;
-height: 100%;
+inset: -1px;
+width: calc(100% + 2px);
+height: calc(100% + 2px);
 padding: 0;
 border: none;
-border-radius: 5.5px;
+border-radius: 0;
 background-color: var(--eb-today-blue);
 color: #ffffff;
 font-size: 0.8rem;
@@ -1134,12 +1143,11 @@ justify-content: center;
 cursor: pointer;
 z-index: 2;
 touch-action: manipulation;
-transition: opacity 0.12s ease, transform 0.1s ease;
+transition: opacity 0.12s ease;
 }
 
 #expense-book-card .eb-cal-cell-add-btn:active {
 opacity: 0.85;
-transform: scale(0.95);
 }
 
 body.dark-mode #expense-book-card .eb-cal-cell-add-btn {
