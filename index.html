@@ -12,11 +12,11 @@
 <meta name="theme-color" content="#513D86">
 <style>
 @font-face {
-  font-family: 'Nanum Myeongjo';
-  src: url('./NanumMyeongjo.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+font-family: 'Nanum Myeongjo';
+src: url('./NanumMyeongjo.ttf') format('truetype');
+font-weight: 400;
+font-style: normal;
+font-display: swap;
 }
 :root {
 --bg-color: #f8f9fa;
@@ -734,7 +734,8 @@ font-weight: 500;
 }
 
 #expense-book-card .eb-input-box,
-#eb-budget-modal .eb-input-box {
+#eb-budget-modal .eb-input-box,
+#eb-past-expense-modal .eb-input-box {
 flex: 1;
 width: 100%;
 min-width: 0;
@@ -753,26 +754,30 @@ transition: border-color 0.2s ease;
 }
 
 #expense-book-card .eb-input-box:focus,
-#eb-budget-modal .eb-input-box:focus {
+#eb-budget-modal .eb-input-box:focus,
+#eb-past-expense-modal .eb-input-box:focus {
 outline: none;
 border-color: #868e96;
 box-shadow: none;
 }
 
-#expense-book-card #eb-amount-input {
+#expense-book-card #eb-amount-input,
+#eb-past-expense-modal #eb-past-amount-input {
 padding: 0 28px 0 12px;
 }
 
-#expense-book-card .eb-amount-input-wrap.is-settled #eb-amount-input {
+#expense-book-card .eb-amount-input-wrap.is-settled #eb-amount-input,
+#eb-past-expense-modal .eb-amount-input-wrap.is-settled #eb-past-amount-input {
 text-align: right;
 padding: 0 28px 0 10px;
 }
 
-#expense-book-card #eb-purpose-input {
+#expense-book-card #eb-purpose-input,
+#eb-past-expense-modal #eb-past-purpose-input {
 flex: 1.08;
 }
 
-/* PAGE 2: 단일 통합 레이아웃 + 파란 구분선 */
+/* PAGE 2: 단일 통합 레이아웃 */
 .eb-page2-inner {
 width: 100%;
 min-width: 0;
@@ -1035,6 +1040,7 @@ color: var(--eb-danger-text);
 }
 
 .eb-cal-cell {
+position: relative;
 background: var(--item-bg);
 border-radius: 7px;
 min-height: 46px;
@@ -1047,6 +1053,8 @@ overflow: hidden;
 border: 1.5px solid transparent;
 cursor: pointer;
 user-select: none;
+-webkit-user-select: none;
+touch-action: manipulation;
 transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
@@ -1104,6 +1112,39 @@ letter-spacing: -0.05em;
 font-variant-numeric: tabular-nums;
 line-height: 1.1;
 transform-origin: center center;
+}
+
+/* 지난 날짜 칸 내부에 뜨는 지출 버튼 */
+#expense-book-card .eb-cal-cell-add-btn {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+padding: 0;
+border: none;
+border-radius: 5.5px;
+background-color: var(--eb-today-blue);
+color: #ffffff;
+font-size: 0.8rem;
+font-weight: 700;
+letter-spacing: -0.02em;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+z-index: 2;
+touch-action: manipulation;
+transition: opacity 0.12s ease, transform 0.1s ease;
+}
+
+#expense-book-card .eb-cal-cell-add-btn:active {
+opacity: 0.85;
+transform: scale(0.95);
+}
+
+body.dark-mode #expense-book-card .eb-cal-cell-add-btn {
+background-color: #228be6;
+color: #ffffff;
 }
 
 /* 하단: 선택된 하루치 지출 내역 */
@@ -1267,8 +1308,9 @@ background-color: #ffffff;
 border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* 가계부 주간 금액 설정 모달 */
-#eb-budget-modal.open {
+/* 가계부 주간 금액 설정 모달 및 지난 날짜 지출 모달 */
+#eb-budget-modal.open,
+#eb-past-expense-modal.open {
 display: flex;
 }
 
@@ -1280,6 +1322,21 @@ padding: 18px 16px;
 width: 100%;
 max-width: 320px;
 box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.eb-past-modal-box {
+max-width: 440px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.eb-past-modal-date-label {
+font-size: 0.8rem;
+font-weight: 600;
+color: var(--subtext-color);
+text-align: center;
+font-variant-numeric: tabular-nums;
 }
 
 .eb-modal-input-row {
@@ -1939,6 +1996,43 @@ aria-label="주간 금액"
 />
 <button id="eb-budget-save-btn" type="button" class="tactile-btn wc-primary-action">
 <span>설정</span>
+</button>
+</div>
+</div>
+</div>
+
+<!-- 가계부 지난 날짜 지출 입력 모달 -->
+<div id="eb-past-expense-modal" class="modal-overlay">
+<div class="eb-modal-box eb-past-modal-box" id="eb-past-expense-modal-box">
+<div id="eb-past-modal-date-label" class="eb-past-modal-date-label"></div>
+<div class="eb-page1-row">
+<div class="eb-amount-input-wrap" id="eb-past-amount-input-wrap">
+<input
+id="eb-past-amount-input"
+type="text"
+inputmode="numeric"
+autocomplete="off"
+autocorrect="off"
+autocapitalize="off"
+spellcheck="false"
+class="eb-input-box"
+aria-label="금액"
+/>
+<span class="eb-amount-unit-suffix" aria-hidden="true">원</span>
+</div>
+<input
+id="eb-past-purpose-input"
+type="text"
+autocomplete="off"
+autocorrect="off"
+autocapitalize="off"
+spellcheck="false"
+maxlength="40"
+class="eb-input-box"
+aria-label="용도"
+/>
+<button id="eb-past-save-btn" type="button" class="tactile-btn wc-primary-action">
+<span>기입</span>
 </button>
 </div>
 </div>
@@ -2721,6 +2815,7 @@ weeklyBudget: null,
 page1Mode: 'confirm',
 calWeekAnchor: new Date(),
 selectedDateStr: '',
+pastAddDateStr: null,
 armedDeleteId: null,
 duckGlassesMode: false
 };
@@ -3028,12 +3123,26 @@ const ebBudgetModalEl = document.getElementById('eb-budget-modal');
 const ebBudgetModalBoxEl = document.getElementById('eb-budget-modal-box');
 const ebBudgetModalInput = document.getElementById('eb-budget-modal-input');
 const ebBudgetSaveBtn = document.getElementById('eb-budget-save-btn');
+const ebPastExpenseModalEl = document.getElementById('eb-past-expense-modal');
+const ebPastExpenseModalBoxEl = document.getElementById('eb-past-expense-modal-box');
+const ebPastModalDateLabelEl = document.getElementById('eb-past-modal-date-label');
+const ebPastAmountInputWrap = document.getElementById('eb-past-amount-input-wrap');
+const ebPastAmountInput = document.getElementById('eb-past-amount-input');
+const ebPastPurposeInput = document.getElementById('eb-past-purpose-input');
+const ebPastSaveBtn = document.getElementById('eb-past-save-btn');
 
 function ebUpdateAmountSettledState() {
 if (!ebAmountInput || !ebAmountInputWrap) return;
 const hasDigits = ebAmountInput.value.trim().length > 0;
 const isFocused = (document.activeElement === ebAmountInput);
 ebAmountInputWrap.classList.toggle('is-settled', hasDigits && !isFocused);
+}
+
+function ebUpdatePastAmountSettledState() {
+if (!ebPastAmountInput || !ebPastAmountInputWrap) return;
+const hasDigits = ebPastAmountInput.value.trim().length > 0;
+const isFocused = (document.activeElement === ebPastAmountInput);
+ebPastAmountInputWrap.classList.toggle('is-settled', hasDigits && !isFocused);
 }
 
 function ebSetPage1Mode(mode) {
@@ -3044,12 +3153,15 @@ if (ebPrimaryBtnLabel) ebPrimaryBtnLabel.textContent = mode === 'confirm' ? '확
 function ebShowPage(pageNum) {
 if (!ebPage1El || !ebPage2El) return;
 if (pageNum === 1) {
+ebClosePastExpenseModal(false);
+ebState.pastAddDateStr = null;
 ebClearTempDuckMood();
 ebPage2El.classList.remove('active-page');
 ebPage1El.classList.add('active-page');
 ebSetPage1Mode('confirm');
 ebUpdateAmountSettledState();
 } else {
+ebState.pastAddDateStr = null;
 ebPage1El.classList.remove('active-page');
 ebPage2El.classList.add('active-page');
 const now = new Date();
@@ -3313,8 +3425,26 @@ amtWrap.appendChild(amtSpan);
 
 cell.appendChild(amtWrap);
 
+if (ebState.pastAddDateStr === dateStr && dateStr < todayStr) {
+const addBtn = document.createElement('button');
+addBtn.type = 'button';
+addBtn.className = 'eb-cal-cell-add-btn';
+addBtn.textContent = '추가';
+addBtn.addEventListener('click', (e) => {
+e.stopPropagation();
+playTactileSound('up');
+ebOpenPastExpenseModal(dateStr);
+});
+cell.appendChild(addBtn);
+}
+
 cell.addEventListener('click', () => {
+if (ebState.selectedDateStr === dateStr && dateStr < todayStr) {
+ebState.pastAddDateStr = (ebState.pastAddDateStr === dateStr) ? null : dateStr;
+} else {
 ebState.selectedDateStr = dateStr;
+ebState.pastAddDateStr = null;
+}
 ebState.armedDeleteId = null;
 ebRenderCalendar();
 ebRenderExpenseList();
@@ -3486,8 +3616,83 @@ ebCloseBudgetModal();
 ebRenderTopSummary();
 }
 
+function ebOpenPastExpenseModal(dateStr) {
+if (!ebPastExpenseModalEl || !ebPastAmountInput || !ebPastPurposeInput) return;
+const targetDateStr = dateStr || ebState.pastAddDateStr || ebState.selectedDateStr;
+const todayStr = ebFormatDateStr(ebGetTodayDate());
+if (!targetDateStr || targetDateStr >= todayStr) return;
+
+ebState.selectedDateStr = targetDateStr;
+ebState.pastAddDateStr = targetDateStr;
+
+const [y, m, d] = targetDateStr.split('-').map(Number);
+if (ebPastModalDateLabelEl) {
+ebPastModalDateLabelEl.textContent = `${y}년 ${m}월 ${d}일 지출 기입`;
+}
+ebPastAmountInput.value = '';
+ebPastPurposeInput.value = '';
+ebUpdatePastAmountSettledState();
+ebPastExpenseModalEl.classList.add('open');
+setTimeout(() => ebPastAmountInput.focus(), 40);
+}
+
+function ebClosePastExpenseModal(shouldRerender = true) {
+if (!ebPastExpenseModalEl) return;
+const wasOpen = ebPastExpenseModalEl.classList.contains('open');
+ebPastExpenseModalEl.classList.remove('open');
+if (ebPastAmountInput) ebPastAmountInput.blur();
+if (ebPastPurposeInput) ebPastPurposeInput.blur();
+if (shouldRerender && wasOpen && ebState.pastAddDateStr) {
+ebState.pastAddDateStr = null;
+ebRenderCalendar();
+}
+}
+
+function ebSavePastExpenseFromModal() {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const amountVal = ebParseDigits(ebPastAmountInput ? ebPastAmountInput.value : '');
+const purposeVal = ebPastPurposeInput ? ebPastPurposeInput.value.trim() : '';
+
+if (amountVal <= 0) {
+if (purposeVal !== '' && ebPastAmountInput) {
+ebPastAmountInput.focus();
+} else {
+ebClosePastExpenseModal(true);
+}
+return;
+}
+
+const targetDateStr = ebState.pastAddDateStr || ebState.selectedDateStr;
+if (!targetDateStr) return;
+const [y, m, d] = targetDateStr.split('-').map(Number);
+
+const entry = {
+id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+amount: amountVal,
+purpose: purposeVal,
+dateStr: targetDateStr,
+year: y,
+month: m,
+day: d,
+createdAt: Date.now(),
+tag: null
+};
+
+ebState.expenses.push(entry);
+const eKey = `exp:${entry.id}`;
+explicitDeleteFlags[eKey] = false;
+markUpdatedAndSync(eKey, ebBuildExpensePayload(entry), { isEdit: true, explicitEmpty: false });
+saveData();
+
+ebClosePastExpenseModal(false);
+ebState.pastAddDateStr = null;
+ebRenderPage2();
+}
+
 function ebOnSectionClose() {
 ebCloseBudgetModal();
+ebClosePastExpenseModal(false);
+ebState.pastAddDateStr = null;
 if (ebAmountInput) ebAmountInput.blur();
 if (ebPurposeInput) ebPurposeInput.blur();
 ebClearTempDuckMood();
@@ -3516,6 +3721,7 @@ if (ebPurposeInput) {
 ebPurposeInput.addEventListener('input', switchToEnter);
 }
 ebBindNumericOnlyInput(ebBudgetModalInput);
+ebBindNumericOnlyInput(ebPastAmountInput, ebUpdatePastAmountSettledState);
 
 if (ebAmountInput) {
 ebAmountInput.addEventListener('focus', () => { switchToEnter(); ebUpdateAmountSettledState(); });
@@ -3542,9 +3748,39 @@ ebTriggerPrimaryBtnAndAction();
 });
 }
 
+if (ebPastAmountInput) {
+ebPastAmountInput.addEventListener('focus', ebUpdatePastAmountSettledState);
+ebPastAmountInput.addEventListener('blur', ebUpdatePastAmountSettledState);
+ebPastAmountInput.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+if (ebParseDigits(ebPastAmountInput.value) > 0 && ebPastPurposeInput && ebPastPurposeInput.value.trim() === '') {
+ebPastPurposeInput.focus();
+} else {
+ebSavePastExpenseFromModal();
+}
+} else if (e.key === 'Escape') {
+ebClosePastExpenseModal(true);
+}
+});
+}
+
+if (ebPastPurposeInput) {
+ebPastPurposeInput.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+ebSavePastExpenseFromModal();
+} else if (e.key === 'Escape') {
+ebClosePastExpenseModal(true);
+}
+});
+}
+
 bindTactileButton(ebPrimaryActionBtn, ebHandlePrimaryAction);
 bindTactileButton(ebBackToPage1Btn, () => ebShowPage(1));
 bindTactileButton(ebBudgetSaveBtn, ebSaveBudgetFromModal);
+bindTactileButton(ebPastSaveBtn, ebSavePastExpenseFromModal);
+
 const ebDuckBtn = document.getElementById('eb-character-face-btn');
 if (ebDuckBtn) {
 ebDuckBtn.addEventListener('click', () => {
@@ -3561,6 +3797,7 @@ prevBtn.addEventListener('click', () => {
 const d = new Date(ebState.calWeekAnchor || ebGetTodayDate());
 d.setDate(d.getDate() - 7);
 ebState.calWeekAnchor = d;
+ebState.pastAddDateStr = null;
 ebRenderCalendar();
 });
 }
@@ -3569,6 +3806,7 @@ nextBtn.addEventListener('click', () => {
 const d = new Date(ebState.calWeekAnchor || ebGetTodayDate());
 d.setDate(d.getDate() + 7);
 ebState.calWeekAnchor = d;
+ebState.pastAddDateStr = null;
 ebRenderCalendar();
 });
 }
@@ -3581,6 +3819,9 @@ if (e.key === 'Enter') { e.preventDefault(); ebSaveBudgetFromModal(); }
 else if (e.key === 'Escape') { ebCloseBudgetModal(); }
 });
 }
+
+if (ebPastExpenseModalEl) ebPastExpenseModalEl.addEventListener('click', () => ebClosePastExpenseModal(true));
+if (ebPastExpenseModalBoxEl) ebPastExpenseModalBoxEl.addEventListener('click', (e) => e.stopPropagation());
 
 window.addEventListener('resize', () => {
 if (ebPage2El && ebPage2El.classList.contains('active-page')) {
