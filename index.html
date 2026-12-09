@@ -4261,6 +4261,9 @@ showPage(1);
 if (sectionId === 'expense-book-section') {
 ebOnSectionClose();
 }
+if (sectionId === 'diary-section') {
+updateDiaryCardLayoutColor();
+}
 } else {
 wrapper.classList.add('open');
 icon.classList.add('open');
@@ -5033,12 +5036,14 @@ contentBox.style.height = contentBox.offsetHeight + 'px';
 document.getElementById('diary-intro-view').style.display = 'none';
 document.getElementById('diary-body-view').style.display = 'flex';
 document.getElementById('diary-body-date-label').innerText = selectedDiaryDate + ' 일기 본문';
+updateDiaryCardLayoutColor();
 };
 
 window.goToDiaryIntro = function() {
 document.getElementById('diary-body-view').style.display = 'none';
 document.getElementById('diary-intro-view').style.display = 'flex';
 document.getElementById('diary-section-content').style.height = 'auto';
+updateDiaryCardLayoutColor();
 };
 
 window.saveAndCloseDiary = async function() {
@@ -5052,6 +5057,7 @@ saveData();
 await saveSnapshotToVault(`${selectedDiaryDate} 일기 저장 백업`, true);
 const wrapper = document.getElementById('diary-section-wrapper'); const icon = document.getElementById('diary-section-icon');
 if (wrapper && wrapper.classList.contains('open')) { wrapper.classList.remove('open'); icon.classList.remove('open'); }
+updateDiaryCardLayoutColor();
 setTimeout(() => { goToDiaryIntro(); }, 700);
 };
 
@@ -5551,39 +5557,17 @@ const b = parseInt(hex.slice(5, 7), 16);
 return (r * 299 + g * 587 + b * 114) / 1000 < 140;
 }
 
-function applyDiaryColorSettings(textColor, bgColor) {
-const validText = normalizeHexColor(textColor);
-const validBg = normalizeHexColor(bgColor);
-diaryTextColor = validText;
-diaryBgColor = validBg;
-
-const diaryWrapper = document.getElementById('diary-section-wrapper');
-const diaryCard = diaryWrapper ? diaryWrapper.closest('.card') : null;
-const bodyEl = document.getElementById('diary-body-text');
-const tipEl = document.querySelector('#diary-body-view > p');
-const fullEl = document.getElementById('fullscreen-diary-text');
-const fullModal = document.getElementById('fullscreen-diary-modal');
-const fullModalContent = fullModal ? fullModal.querySelector('.modal-content') : null;
-
-const resolvedText = validText || 'var(--text-color)';
-const resolvedBg = validBg || 'var(--diary-bg)';
-const targets = [diaryCard, fullModal].filter(Boolean);
-
-targets.forEach((el) => {
-if (validBg) {
-const isDark = isDarkHexColor(validBg);
+function applyDiaryThemeVars(el, textColor, bgColor) {
+if (!el) return;
+if (bgColor) {
+const isDark = isDarkHexColor(bgColor);
 const tintTarget = isDark ? '#FFFFFF' : '#000000';
-const itemBg = mixHexColor(validBg, tintTarget, isDark ? 0.08 : 0.05);
-const inputBg = mixHexColor(validBg, tintTarget, isDark ? 0.06 : 0.03);
-const borderCol = mixHexColor(validBg, tintTarget, isDark ? 0.16 : 0.12);
-const inputBorder = mixHexColor(validBg, tintTarget, isDark ? 0.22 : 0.18);
-
-el.style.setProperty('--card-bg', validBg);
-el.style.setProperty('--diary-bg', validBg);
-el.style.setProperty('--item-bg', itemBg);
-el.style.setProperty('--input-bg', inputBg);
-el.style.setProperty('--border-color', borderCol);
-el.style.setProperty('--input-border', inputBorder);
+el.style.setProperty('--card-bg', bgColor);
+el.style.setProperty('--diary-bg', bgColor);
+el.style.setProperty('--item-bg', mixHexColor(bgColor, tintTarget, isDark ? 0.08 : 0.05));
+el.style.setProperty('--input-bg', mixHexColor(bgColor, tintTarget, isDark ? 0.06 : 0.03));
+el.style.setProperty('--border-color', mixHexColor(bgColor, tintTarget, isDark ? 0.16 : 0.12));
+el.style.setProperty('--input-border', mixHexColor(bgColor, tintTarget, isDark ? 0.22 : 0.18));
 } else {
 el.style.removeProperty('--card-bg');
 el.style.removeProperty('--diary-bg');
@@ -5593,16 +5577,47 @@ el.style.removeProperty('--border-color');
 el.style.removeProperty('--input-border');
 }
 
-if (validText) {
-el.style.setProperty('--text-color', validText);
-el.style.setProperty('--subtext-color', validText);
-el.style.color = validText;
+if (textColor) {
+el.style.setProperty('--text-color', textColor);
+el.style.setProperty('--subtext-color', textColor);
+el.style.color = textColor;
 } else {
 el.style.removeProperty('--text-color');
 el.style.removeProperty('--subtext-color');
 el.style.color = '';
 }
-});
+}
+
+function updateDiaryCardLayoutColor() {
+const wrapper = document.getElementById('diary-section-wrapper');
+const bodyView = document.getElementById('diary-body-view');
+const diaryCard = wrapper ? wrapper.closest('.card') : null;
+const isBodyOpen = Boolean(wrapper && wrapper.classList.contains('open') && bodyView && bodyView.style.display !== 'none');
+
+if (isBodyOpen) {
+applyDiaryThemeVars(diaryCard, diaryTextColor, diaryBgColor);
+} else {
+applyDiaryThemeVars(diaryCard, '', '');
+}
+}
+
+function applyDiaryColorSettings(textColor, bgColor) {
+const validText = normalizeHexColor(textColor);
+const validBg = normalizeHexColor(bgColor);
+diaryTextColor = validText;
+diaryBgColor = validBg;
+
+const bodyEl = document.getElementById('diary-body-text');
+const tipEl = document.querySelector('#diary-body-view > p');
+const fullEl = document.getElementById('fullscreen-diary-text');
+const fullModal = document.getElementById('fullscreen-diary-modal');
+const fullModalContent = fullModal ? fullModal.querySelector('.modal-content') : null;
+
+const resolvedText = validText || 'var(--text-color)';
+const resolvedBg = validBg || 'var(--diary-bg)';
+
+updateDiaryCardLayoutColor();
+applyDiaryThemeVars(fullModal, validText, validBg);
 
 if (tipEl) {
 if (validText) {
@@ -7733,4 +7748,5 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
+
 
