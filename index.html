@@ -1467,6 +1467,7 @@ gap: 8px;
 <div class="diary-ta-wrap">
 <textarea id="diary-body-text" rows="1" style="display: block; width: 100%; min-height: calc(3.2em + 24px); background-color: transparent; color: var(--text-color); font-size: 1rem; line-height: 1.6; padding: 12px; border: none; border-radius: 0; outline: none; resize: none; overflow: hidden;" placeholder="이곳에 일기를 작성하세요..."></textarea>
 </div>
+<div class="diary-bottom-spacer" style="height: 0px; pointer-events: none;" aria-hidden="true"></div>
 </div>
 
 <div style="display: flex; justify-content: space-between; margin-top: 16px; flex-shrink: 0;">
@@ -1994,6 +1995,7 @@ class="story-sheet"
 <div class="diary-ta-wrap">
 <textarea id="fullscreen-diary-text" rows="1" style="display: block; width: 100%; min-height: calc(3.2em + 32px); background-color: transparent; color: var(--text-color); font-size: 1.1rem; line-height: 1.6; resize: none; padding: 16px; border: none; border-radius: 0; outline: none; overflow: hidden;"></textarea>
 </div>
+<div class="diary-bottom-spacer" style="height: 0px; pointer-events: none;" aria-hidden="true"></div>
 </div>
 </div>
 </div>
@@ -5515,6 +5517,7 @@ updateDiaryCardLayoutColor();
 if (typeof autoResizeDiaryTextarea === 'function') autoResizeDiaryTextarea(diaryBodyText);
 if (typeof diaryBodyScroll !== 'undefined' && diaryBodyScroll) {
 if (typeof window.__markDiaryProgrammaticScroll === 'function') window.__markDiaryProgrammaticScroll(250);
+if (typeof window.__resetDiarySpacer === 'function') window.__resetDiarySpacer(diaryBodyScroll);
 diaryBodyScroll.scrollTop = 0;
 }
 if (isMobileMode) {
@@ -5579,6 +5582,9 @@ window.__markDiaryProgrammaticScroll(200);
 }
 el.style.height = '';
 if (el.scrollTop !== 0) el.scrollTop = 0;
+if (typeof window.__resetDiarySpacer === 'function') {
+window.__resetDiarySpacer(scrollBox);
+}
 return;
 }
 if (el.clientWidth === 0) return;
@@ -5741,6 +5747,7 @@ if (fullscreenScroll) {
 if (typeof window.__markDiaryProgrammaticScroll === 'function') {
 window.__markDiaryProgrammaticScroll(450);
 }
+if (typeof window.__resetDiarySpacer === 'function') window.__resetDiarySpacer(fullscreenScroll);
 fullscreenScroll.scrollTop = 0;
 }
 try {
@@ -5848,6 +5855,7 @@ let lastKnownValue = '';
 let lastKnownPos = 0;
 let touchStartY = null;
 let touchMoved = false;
+let spacerTrimTimer = null;
 
 function snapshotCaretState(ta) {
 if (!ta) return;
@@ -5865,9 +5873,70 @@ if (ta === diaryBodyText) return diaryBodyScroll;
 return null;
 }
 
+function getSpacerFor(scrollBox) {
+return scrollBox ? scrollBox.querySelector('.diary-bottom-spacer') : null;
+}
+
+function getContentHeightWithoutSpacer(scrollBox) {
+if (!scrollBox) return 0;
+const wrap = scrollBox.querySelector('.diary-ta-wrap');
+return wrap ? wrap.offsetHeight : 0;
+}
+
+function setSpacerHeight(scrollBox, px) {
+const spacer = getSpacerFor(scrollBox);
+if (!spacer) return;
+const nextPx = Math.max(0, Math.ceil(px || 0));
+if (spacer._lastH === nextPx) return;
+spacer._lastH = nextPx;
+spacer.style.height = nextPx + 'px';
+}
+
+function trimSpacerToCurrentScroll(scrollBox) {
+if (!scrollBox) return;
+const spacer = getSpacerFor(scrollBox);
+if (!spacer) return;
+const curH = spacer._lastH || 0;
+if (curH === 0) return;
+const contentH = getContentHeightWithoutSpacer(scrollBox);
+const needed = scrollBox.scrollTop > 0
+? Math.max(0, Math.ceil(scrollBox.scrollTop + scrollBox.clientHeight - contentH))
+: 0;
+if (needed < curH) {
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 180);
+setSpacerHeight(scrollBox, needed);
+}
+}
+
+function scheduleSpacerTrim(scrollBox) {
+if (!scrollBox) return;
+if (spacerTrimTimer) clearTimeout(spacerTrimTimer);
+spacerTrimTimer = setTimeout(function() {
+spacerTrimTimer = null;
+trimSpacerToCurrentScroll(scrollBox);
+}, 160);
+}
+
 function setScrollTopProgrammatic(scrollBox, nextTop) {
+if (spacerTrimTimer) {
+clearTimeout(spacerTrimTimer);
+spacerTrimTimer = null;
+}
+const targetTop = Math.max(0, Math.round(nextTop));
+const contentH = getContentHeightWithoutSpacer(scrollBox);
+const neededSpacer = targetTop > 0
+? Math.max(0, Math.ceil(targetTop + scrollBox.clientHeight - contentH))
+: 0;
+const spacer = getSpacerFor(scrollBox);
+const curSpacer = spacer ? (spacer._lastH || 0) : 0;
+
+if (neededSpacer !== curSpacer) {
+programmaticScrollUntil = Date.now() + 180;
+setSpacerHeight(scrollBox, neededSpacer);
+}
+
 const maxTop = Math.max(0, scrollBox.scrollHeight - scrollBox.clientHeight);
-const clamped = Math.max(0, Math.min(maxTop, Math.round(nextTop)));
+const clamped = Math.max(0, Math.min(maxTop, targetTop));
 if (Math.abs(scrollBox.scrollTop - clamped) < 1) return;
 programmaticScrollUntil = Date.now() + 180;
 scrollBox.scrollTop = clamped;
@@ -6014,6 +6083,14 @@ const until = Date.now() + (ms || 180);
 if (until > programmaticScrollUntil) programmaticScrollUntil = until;
 };
 
+window.__resetDiarySpacer = function(scrollBox) {
+if (spacerTrimTimer) {
+clearTimeout(spacerTrimTimer);
+spacerTrimTimer = null;
+}
+setSpacerHeight(scrollBox, 0);
+};
+
 window.__fitDiaryTypewriter = function(ta) {
 if (!isDiaryTarget(ta)) return;
 activeTa = ta;
@@ -6056,7 +6133,8 @@ lastKnownPos = 0;
 }
 });
 
-document.addEventListener('focusout', function() {
+document.addEventListener('focusout', function(e) {
+const leavingBox = isDiaryTarget(e.target) ? getScrollBoxFor(e.target) : null;
 activeTa = null;
 typewriterPaused = false;
 typewriterAnchorY = null;
@@ -6065,6 +6143,7 @@ lastKnownValue = '';
 lastKnownPos = 0;
 touchStartY = null;
 touchMoved = false;
+if (leavingBox) scheduleSpacerTrim(leavingBox);
 });
 
 document.addEventListener('touchstart', function(e) {
@@ -6197,13 +6276,15 @@ scheduleUpdate(false, false);
 });
 
 document.addEventListener('scroll', function(e) {
-if (!activeTa) return;
-const scrollBox = getScrollBoxFor(activeTa);
-if (e.target && e.target !== scrollBox) return;
+const targetBox = (e.target === diaryBodyScroll || e.target === fullscreenScroll) ? e.target : null;
+if (!targetBox) return;
 if (Date.now() > programmaticScrollUntil) {
+if (activeTa && getScrollBoxFor(activeTa) === targetBox) {
 typewriterPaused = true;
 typewriterAnchorY = null;
 needRecaptureAnchor = true;
+}
+scheduleSpacerTrim(targetBox);
 }
 }, true);
 
@@ -6240,7 +6321,12 @@ if (activeTa) window.__markDiaryProgrammaticScroll(300);
 syncFullscreenModalViewport();
 autoResizeDiaryTextarea(diaryBodyText);
 autoResizeDiaryTextarea(fullscreenText);
-if (activeTa) scheduleUpdate(false, !typewriterPaused);
+if (activeTa) {
+scheduleUpdate(false, !typewriterPaused);
+} else {
+trimSpacerToCurrentScroll(diaryBodyScroll);
+trimSpacerToCurrentScroll(fullscreenScroll);
+}
 });
 
 if (window.visualViewport) {
@@ -6249,6 +6335,9 @@ if (activeTa) window.__markDiaryProgrammaticScroll(300);
 syncFullscreenModalViewport();
 if (activeTa && document.activeElement === activeTa) {
 scheduleUpdate(false, !typewriterPaused);
+} else {
+trimSpacerToCurrentScroll(diaryBodyScroll);
+trimSpacerToCurrentScroll(fullscreenScroll);
 }
 };
 window.visualViewport.addEventListener('resize', onViewportChange);
@@ -9874,3 +9963,4 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
+
