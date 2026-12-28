@@ -5572,10 +5572,37 @@ const fullscreenModal = document.getElementById('fullscreen-diary-modal');
 const fullscreenText = document.getElementById('fullscreen-diary-text');
 const fullscreenScroll = document.getElementById('fullscreen-diary-scroll');
 
+let diaryResizeMirrorEl = null;
+const DIARY_MIRROR_PROPS = [
+'boxSizing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+'borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle',
+'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing',
+'lineHeight', 'textTransform', 'textIndent', 'textAlign', 'wordBreak', 'overflowWrap',
+'whiteSpace', 'tabSize', 'fontKerning', 'fontVariantLigatures', 'textRendering'
+];
+
+function ensureDiaryResizeMirror() {
+if (diaryResizeMirrorEl) return diaryResizeMirrorEl;
+const div = document.createElement('div');
+div.setAttribute('aria-hidden', 'true');
+div.style.position = 'fixed';
+div.style.top = '-9999px';
+div.style.left = '-9999px';
+div.style.visibility = 'hidden';
+div.style.pointerEvents = 'none';
+div.style.whiteSpace = 'pre-wrap';
+div.style.wordWrap = 'break-word';
+div.style.overflowWrap = 'break-word';
+div.style.minHeight = '0px';
+document.body.appendChild(div);
+diaryResizeMirrorEl = div;
+return div;
+}
+
 function autoResizeDiaryTextarea(el) {
 if (!el) return;
 const scrollBox = el.closest ? el.closest('.diary-typewriter-scroll') : null;
-const wrap = el.parentElement && el.parentElement.classList.contains('diary-ta-wrap') ? el.parentElement : null;
 if (!el.value) {
 if (typeof window.__markDiaryProgrammaticScroll === 'function') {
 window.__markDiaryProgrammaticScroll(200);
@@ -5587,20 +5614,48 @@ window.__resetDiarySpacer(scrollBox);
 }
 return;
 }
-if (el.clientWidth === 0) return;
-const prevScroll = scrollBox ? scrollBox.scrollTop : null;
-const prevWrapH = wrap ? wrap.offsetHeight : 0;
+const elRect = el.getBoundingClientRect();
+if (elRect.width <= 0) return;
+
+const mirror = ensureDiaryResizeMirror();
+const cs = window.getComputedStyle(el);
+for (let i = 0; i < DIARY_MIRROR_PROPS.length; i++) {
+const p = DIARY_MIRROR_PROPS[i];
+mirror.style[p] = cs[p];
+}
+mirror.style.webkitLineBreak = cs.webkitLineBreak || 'after-white-space';
+const bLeft = parseFloat(cs.borderLeftWidth) || 0;
+const bRight = parseFloat(cs.borderRightWidth) || 0;
+const bTop = parseFloat(cs.borderTopWidth) || 0;
+const bBottom = parseFloat(cs.borderBottomWidth) || 0;
+const pLeft = parseFloat(cs.paddingLeft) || 0;
+const pRight = parseFloat(cs.paddingRight) || 0;
+const mirrorW = cs.boxSizing === 'border-box'
+? elRect.width
+: Math.max(0, elRect.width - bLeft - bRight - pLeft - pRight);
+mirror.style.width = mirrorW + 'px';
+
+const val = el.value;
+mirror.textContent = val.endsWith('\n') ? (val + '\u200b') : val;
+
+const minH = parseFloat(cs.minHeight) || 48;
+const measuredH = Math.ceil(mirror.getBoundingClientRect().height);
+const nextH = Math.max(48, Math.ceil(minH), measuredH);
+const curH = Math.round(elRect.height);
+
+if (!el.style.height || Math.abs(nextH - curH) >= 1) {
 if (typeof window.__markDiaryProgrammaticScroll === 'function') {
 window.__markDiaryProgrammaticScroll(200);
 }
-if (wrap && prevWrapH > 0) wrap.style.minHeight = prevWrapH + 'px';
-el.style.height = '0px';
-el.style.height = Math.max(48, el.scrollHeight) + 'px';
-if (wrap) wrap.style.minHeight = '';
-if (el.scrollTop !== 0) el.scrollTop = 0;
-if (scrollBox && prevScroll !== null && scrollBox.scrollTop !== prevScroll) {
-scrollBox.scrollTop = prevScroll;
+el.style.height = nextH + 'px';
 }
+if (el.scrollHeight > el.clientHeight + 1) {
+if (typeof window.__markDiaryProgrammaticScroll === 'function') {
+window.__markDiaryProgrammaticScroll(200);
+}
+el.style.height = (el.scrollHeight + bTop + bBottom) + 'px';
+}
+if (el.scrollTop !== 0) el.scrollTop = 0;
 }
 
 function syncFullscreenModalViewport() {
@@ -5698,10 +5753,16 @@ openFullscreenEditor(true);
 
 diaryBodyText.addEventListener('input', function() {
 autoResizeDiaryTextarea(diaryBodyText);
+if (typeof window.__syncDiaryTypewriterAfterResize === 'function') {
+window.__syncDiaryTypewriterAfterResize(diaryBodyText);
+}
 });
 
 fullscreenText.addEventListener('input', function(e) {
 autoResizeDiaryTextarea(fullscreenText);
+if (typeof window.__syncDiaryTypewriterAfterResize === 'function') {
+window.__syncDiaryTypewriterAfterResize(fullscreenText);
+}
 diaryBodyText.value = e.target.value;
 handleDiaryBodyEdit(e.target.value);
 });
@@ -5829,14 +5890,6 @@ mirrorEl.style.wordWrap = 'break-word';
 mirrorEl.style.overflowWrap = 'break-word';
 document.body.appendChild(mirrorEl);
 
-const MIRROR_PROPS = [
-'boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
-'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
-'borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle',
-'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing',
-'lineHeight', 'textTransform', 'textIndent', 'textAlign', 'wordBreak', 'overflowWrap', 'whiteSpace', 'tabSize'
-];
-
 const NAV_KEYS = {
 ArrowUp: true, ArrowDown: true, ArrowLeft: true, ArrowRight: true,
 PageUp: true, PageDown: true, Home: true, End: true
@@ -5850,6 +5903,7 @@ let typewriterAnchorY = null;
 let typewriterPaused = false;
 let needRecaptureAnchor = true;
 let programmaticScrollUntil = 0;
+let userScrollIntentUntil = 0;
 let lastInputTime = 0;
 let lastKnownValue = '';
 let lastKnownPos = 0;
@@ -5931,15 +5985,85 @@ const spacer = getSpacerFor(scrollBox);
 const curSpacer = spacer ? (spacer._lastH || 0) : 0;
 
 if (neededSpacer !== curSpacer) {
-programmaticScrollUntil = Date.now() + 180;
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 220);
 setSpacerHeight(scrollBox, neededSpacer);
 }
 
 const maxTop = Math.max(0, scrollBox.scrollHeight - scrollBox.clientHeight);
 const clamped = Math.max(0, Math.min(maxTop, targetTop));
+scrollBox._expectedScrollTop = clamped;
 if (Math.abs(scrollBox.scrollTop - clamped) < 1) return;
-programmaticScrollUntil = Date.now() + 180;
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 220);
 scrollBox.scrollTop = clamped;
+}
+
+function measureCaretRectInMirror(val, pos) {
+const beforeText = val.slice(0, pos);
+const afterRaw = val.slice(pos);
+const nextNl = afterRaw.indexOf('\n');
+const afterLine = (nextNl === -1 ? afterRaw : afterRaw.slice(0, nextNl)).slice(0, 200);
+
+let fullText = '';
+let startIdx = 0;
+let endIdx = 0;
+
+if (beforeText.length === 0 || beforeText.endsWith('\n')) {
+if (afterLine.length > 0) {
+const firstChar = Array.from(afterLine.slice(0, 2))[0];
+fullText = beforeText + afterLine;
+startIdx = pos;
+endIdx = pos + firstChar.length;
+} else {
+fullText = beforeText + '\u200b';
+startIdx = pos;
+endIdx = pos + 1;
+}
+} else if (afterLine.length > 0) {
+const firstChar = Array.from(afterLine.slice(0, 2))[0];
+fullText = beforeText + afterLine;
+startIdx = pos;
+endIdx = pos + firstChar.length;
+} else {
+const lastNl = beforeText.lastIndexOf('\n');
+const lineStart = lastNl + 1;
+let nonSpaceEnd = beforeText.length;
+while (nonSpaceEnd > lineStart && (beforeText[nonSpaceEnd - 1] === ' ' || beforeText[nonSpaceEnd - 1] === '\t')) {
+nonSpaceEnd--;
+}
+if (nonSpaceEnd > lineStart) {
+const lastChar = Array.from(beforeText.slice(Math.max(lineStart, nonSpaceEnd - 2), nonSpaceEnd)).pop();
+fullText = beforeText;
+startIdx = nonSpaceEnd - lastChar.length;
+endIdx = nonSpaceEnd;
+} else {
+fullText = beforeText + '\u200b';
+startIdx = beforeText.length;
+endIdx = beforeText.length + 1;
+}
+}
+
+mirrorEl.textContent = fullText;
+const textNode = mirrorEl.firstChild;
+if (textNode && textNode.nodeType === 3 && endIdx <= textNode.length) {
+try {
+const range = document.createRange();
+range.setStart(textNode, startIdx);
+range.setEnd(textNode, endIdx);
+const rects = range.getClientRects();
+if (rects && rects.length > 0) {
+const r = rects[rects.length - 1];
+if (r && (r.height > 0 || r.top !== 0)) return r;
+}
+const br = range.getBoundingClientRect();
+if (br && (br.height > 0 || br.top !== 0)) return br;
+} catch (_) {}
+}
+
+mirrorEl.textContent = beforeText;
+const marker = document.createElement('span');
+marker.textContent = '\u200b';
+mirrorEl.appendChild(marker);
+return marker.getBoundingClientRect();
 }
 
 function updateTypewriterNow() {
@@ -5963,43 +6087,28 @@ activeTa.scrollTop = 0;
 const scrollBox = getScrollBoxFor(activeTa);
 if (!scrollBox || scrollBox.clientHeight === 0) return;
 
+let taRect = activeTa.getBoundingClientRect();
+if (taRect.width <= 0) return;
+
 const cs = window.getComputedStyle(activeTa);
-for (let i = 0; i < MIRROR_PROPS.length; i++) {
-const p = MIRROR_PROPS[i];
+for (let i = 0; i < DIARY_MIRROR_PROPS.length; i++) {
+const p = DIARY_MIRROR_PROPS[i];
 mirrorEl.style[p] = cs[p];
 }
+mirrorEl.style.webkitLineBreak = cs.webkitLineBreak || 'after-white-space';
 const bLeft = parseFloat(cs.borderLeftWidth) || 0;
 const bRight = parseFloat(cs.borderRightWidth) || 0;
 const pLeft = parseFloat(cs.paddingLeft) || 0;
 const pRight = parseFloat(cs.paddingRight) || 0;
 const mirrorW = cs.boxSizing === 'border-box'
-? (activeTa.clientWidth + bLeft + bRight)
-: (activeTa.clientWidth - pLeft - pRight);
+? taRect.width
+: Math.max(0, taRect.width - bLeft - bRight - pLeft - pRight);
 mirrorEl.style.width = mirrorW + 'px';
 
 const val = activeTa.value || '';
 const pos = (activeTa.selectionStart !== activeTa.selectionEnd ? activeTa.selectionEnd : activeTa.selectionStart) || 0;
-const beforeText = val.slice(0, pos);
-const afterRaw = val.slice(pos);
-const nextNl = afterRaw.indexOf('\n');
-const afterLine = (nextNl === -1 ? afterRaw : afterRaw.slice(0, nextNl)).slice(0, 200);
-
-mirrorEl.textContent = beforeText;
-const marker = document.createElement('span');
-if (afterLine.length > 0) {
-const firstChar = Array.from(afterLine.slice(0, 2))[0];
-marker.textContent = firstChar;
-mirrorEl.appendChild(marker);
-if (afterLine.length > firstChar.length) {
-mirrorEl.appendChild(document.createTextNode(afterLine.slice(firstChar.length)));
-}
-} else {
-marker.textContent = '\u200b';
-mirrorEl.appendChild(marker);
-}
-
+const mkRect = measureCaretRectInMirror(val, pos);
 const mRect = mirrorEl.getBoundingClientRect();
-const mkRect = marker.getBoundingClientRect();
 const relTop = mkRect.top - mRect.top;
 const fontSize = parseFloat(cs.fontSize) || 16;
 const caretH = Math.round(fontSize * 1.38);
@@ -6019,13 +6128,13 @@ const bottomMargin = 24;
 const minAnchor = topMargin + caretH;
 const maxAnchor = Math.max(minAnchor, visHeight - bottomMargin);
 
-let taRect = activeTa.getBoundingClientRect();
 let caretTopVP = taRect.top + innerY;
 let caretBottomVP = caretTopVP + caretH;
 
 if (typewriterPaused) {
 typewriterAnchorY = null;
 needRecaptureAnchor = true;
+scrollBox._expectedScrollTop = null;
 } else if (doViewportFit) {
 if (caretBottomVP > visTop + maxAnchor) {
 setScrollTopProgrammatic(scrollBox, scrollBox.scrollTop + (caretBottomVP - (visTop + maxAnchor)));
@@ -6040,6 +6149,7 @@ caretBottomVP = caretTopVP + caretH;
 }
 typewriterAnchorY = Math.max(minAnchor, Math.min(maxAnchor, caretBottomVP - visTop));
 needRecaptureAnchor = false;
+scrollBox._expectedScrollTop = scrollBox.scrollTop;
 } else if (needRecaptureAnchor || typewriterAnchorY === null) {
 if (doScroll) {
 if (caretBottomVP > visTop + maxAnchor) {
@@ -6056,6 +6166,7 @@ caretBottomVP = caretTopVP + caretH;
 }
 typewriterAnchorY = Math.max(minAnchor, Math.min(maxAnchor, caretBottomVP - visTop));
 needRecaptureAnchor = false;
+scrollBox._expectedScrollTop = scrollBox.scrollTop;
 } else if (doScroll) {
 const targetBottomVP = visTop + Math.max(minAnchor, Math.min(maxAnchor, typewriterAnchorY));
 const delta = caretBottomVP - targetBottomVP;
@@ -6068,6 +6179,7 @@ caretBottomVP = caretTopVP + caretH;
 if (caretTopVP < visTop + topMargin) {
 setScrollTopProgrammatic(scrollBox, scrollBox.scrollTop - ((visTop + topMargin) - caretTopVP));
 }
+scrollBox._expectedScrollTop = scrollBox.scrollTop;
 }
 }
 
@@ -6089,6 +6201,22 @@ clearTimeout(spacerTrimTimer);
 spacerTrimTimer = null;
 }
 setSpacerHeight(scrollBox, 0);
+if (scrollBox) scrollBox._expectedScrollTop = 0;
+};
+
+window.__syncDiaryTypewriterAfterResize = function(ta) {
+if (!isDiaryTarget(ta) || document.activeElement !== ta) return;
+activeTa = ta;
+lastInputTime = Date.now();
+snapshotCaretState(ta);
+typewriterPaused = false;
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 220);
+pendingTypewriterScroll = true;
+if (rafId) {
+cancelAnimationFrame(rafId);
+rafId = null;
+}
+updateTypewriterNow();
 };
 
 window.__fitDiaryTypewriter = function(ta) {
@@ -6143,7 +6271,26 @@ lastKnownValue = '';
 lastKnownPos = 0;
 touchStartY = null;
 touchMoved = false;
-if (leavingBox) scheduleSpacerTrim(leavingBox);
+if (leavingBox) {
+leavingBox._expectedScrollTop = null;
+scheduleSpacerTrim(leavingBox);
+}
+});
+
+[diaryBodyScroll, fullscreenScroll].forEach(function(sb) {
+if (!sb) return;
+sb.addEventListener('mousedown', function(e) {
+if (e.target === sb && !isClickInsideScrollContent(sb, e.clientX)) {
+userScrollIntentUntil = Date.now() + 1500;
+sb._expectedScrollTop = null;
+if (activeTa && getScrollBoxFor(activeTa) === sb) {
+programmaticScrollUntil = 0;
+typewriterPaused = true;
+typewriterAnchorY = null;
+needRecaptureAnchor = true;
+}
+}
+}, true);
 });
 
 document.addEventListener('touchstart', function(e) {
@@ -6160,19 +6307,25 @@ document.addEventListener('touchmove', function(e) {
 if (!activeTa || touchStartY === null || !e.touches || !e.touches.length) return;
 if (Math.abs(e.touches[0].clientY - touchStartY) > 6) {
 touchMoved = true;
+userScrollIntentUntil = Date.now() + 1200;
 programmaticScrollUntil = 0;
 typewriterPaused = true;
 typewriterAnchorY = null;
 needRecaptureAnchor = true;
+const sb = getScrollBoxFor(activeTa);
+if (sb) sb._expectedScrollTop = null;
 }
 }, { passive: true, capture: true });
 
 document.addEventListener('wheel', function() {
 if (!activeTa) return;
+userScrollIntentUntil = Date.now() + 1200;
 programmaticScrollUntil = 0;
 typewriterPaused = true;
 typewriterAnchorY = null;
 needRecaptureAnchor = true;
+const sb = getScrollBoxFor(activeTa);
+if (sb) sb._expectedScrollTop = null;
 }, { passive: true, capture: true });
 
 ['beforeinput', 'compositionstart', 'input', 'keydown', 'keyup', 'click', 'mouseup', 'touchend', 'compositionupdate', 'compositionend'].forEach(function(ev) {
@@ -6248,7 +6401,7 @@ snapshotCaretState(activeTa);
 const shouldScroll = (ev === 'input' || ev === 'compositionend');
 if (shouldScroll) {
 typewriterPaused = false;
-programmaticScrollUntil = Date.now() + 180;
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 220);
 }
 scheduleUpdate(shouldScroll, false);
 }
@@ -6278,14 +6431,26 @@ scheduleUpdate(false, false);
 document.addEventListener('scroll', function(e) {
 const targetBox = (e.target === diaryBodyScroll || e.target === fullscreenScroll) ? e.target : null;
 if (!targetBox) return;
-if (Date.now() > programmaticScrollUntil) {
-if (activeTa && getScrollBoxFor(activeTa) === targetBox) {
+if (Date.now() <= programmaticScrollUntil) return;
+const isActiveBox = Boolean(activeTa && getScrollBoxFor(activeTa) === targetBox);
+const isRecentTyping = (Date.now() - lastInputTime < 450);
+const isUserGesture = touchMoved || (Date.now() <= userScrollIntentUntil);
+
+if (isActiveBox && !typewriterPaused && isRecentTyping && !isUserGesture && typeof targetBox._expectedScrollTop === 'number') {
+if (Math.abs(targetBox.scrollTop - targetBox._expectedScrollTop) >= 2) {
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 220);
+targetBox.scrollTop = targetBox._expectedScrollTop;
+}
+return;
+}
+
+if (isActiveBox) {
 typewriterPaused = true;
 typewriterAnchorY = null;
 needRecaptureAnchor = true;
+targetBox._expectedScrollTop = null;
 }
 scheduleSpacerTrim(targetBox);
-}
 }, true);
 
 [diaryBodyText, fullscreenText].forEach(function(ta) {
@@ -6330,11 +6495,19 @@ trimSpacerToCurrentScroll(fullscreenScroll);
 });
 
 if (window.visualViewport) {
+let lastVvHeight = Math.round(window.visualViewport.height);
 const onViewportChange = function() {
+const curVvHeight = Math.round(window.visualViewport.height);
+const heightChanged = Math.abs(curVvHeight - lastVvHeight) >= 8;
+lastVvHeight = curVvHeight;
 if (activeTa) window.__markDiaryProgrammaticScroll(300);
 syncFullscreenModalViewport();
 if (activeTa && document.activeElement === activeTa) {
+if (heightChanged) {
 scheduleUpdate(false, !typewriterPaused);
+} else if (!typewriterPaused) {
+scheduleUpdate(true, false);
+}
 } else {
 trimSpacerToCurrentScroll(diaryBodyScroll);
 trimSpacerToCurrentScroll(fullscreenScroll);
