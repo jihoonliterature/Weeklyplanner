@@ -1467,7 +1467,6 @@ gap: 8px;
 <div class="diary-ta-wrap">
 <textarea id="diary-body-text" rows="1" style="display: block; width: 100%; min-height: calc(3.2em + 24px); background-color: transparent; color: var(--text-color); font-size: 1rem; line-height: 1.6; padding: 12px; border: none; border-radius: 0; outline: none; resize: none; overflow: hidden;" placeholder="이곳에 일기를 작성하세요..."></textarea>
 </div>
-<div style="height: 560px; pointer-events: none;" aria-hidden="true"></div>
 </div>
 
 <div style="display: flex; justify-content: space-between; margin-top: 16px; flex-shrink: 0;">
@@ -1995,7 +1994,6 @@ class="story-sheet"
 <div class="diary-ta-wrap">
 <textarea id="fullscreen-diary-text" rows="1" style="display: block; width: 100%; min-height: calc(3.2em + 32px); background-color: transparent; color: var(--text-color); font-size: 1.1rem; line-height: 1.6; resize: none; padding: 16px; border: none; border-radius: 0; outline: none; overflow: hidden;"></textarea>
 </div>
-<div style="height: 92vh; height: 92dvh; pointer-events: none;" aria-hidden="true"></div>
 </div>
 </div>
 </div>
@@ -5868,7 +5866,8 @@ return null;
 }
 
 function setScrollTopProgrammatic(scrollBox, nextTop) {
-const clamped = Math.max(0, Math.round(nextTop));
+const maxTop = Math.max(0, scrollBox.scrollHeight - scrollBox.clientHeight);
+const clamped = Math.max(0, Math.min(maxTop, Math.round(nextTop)));
 if (Math.abs(scrollBox.scrollTop - clamped) < 1) return;
 programmaticScrollUntil = Date.now() + 180;
 scrollBox.scrollTop = clamped;
