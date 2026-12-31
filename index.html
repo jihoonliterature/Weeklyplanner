@@ -34,7 +34,6 @@ font-display: swap;
 --btn-delete-text: #495057;
 --diary-bg: #FDFBF7;
 --wc-shadow-lip: #ced4da;
---wc-line-color: #f1ede4;
 }
 
 body.dark-mode {
@@ -53,7 +52,6 @@ body.dark-mode {
 --btn-delete-text: #cccccc;
 --diary-bg: #2a2a2a;
 --wc-shadow-lip: #3a3a3a;
---wc-line-color: #333333;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -338,63 +336,7 @@ gap: 6px;
 .modal-content { background: var(--card-bg); color: var(--text-color); padding: 16px; border-radius: 12px; max-width: 500px; width: 100%; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--border-color); }
 .btn-cancel { background-color: var(--item-bg); color: var(--text-color); border: 1px solid var(--input-border); font-weight: 600; cursor: pointer; }
 
-/* =========================================================
-단어 수집 (Word Collector) 주간 계획표 통합 스타일
-========================================================= */
-.wc-wrapper {
-padding-top: 12px;
-width: 100%;
-}
-.page-view {
-display: none;
-opacity: 0;
-transition: opacity 0.2s ease;
-width: 100%;
-flex-direction: column;
-}
-.page-view.active-page {
-display: flex;
-opacity: 1;
-}
-#page-1 {
-padding: 36px 8px 40px 8px;
-align-items: center;
-justify-content: center;
-}
-.wc-page1-row {
-width: 100%;
-max-width: 360px;
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 10px;
-}
-.word-input-box {
-flex: 1;
-width: auto !important;
-min-width: 0;
-height: 46px;
-padding: 0 14px !important;
-background-color: var(--input-bg) !important;
-border: 1.5px solid var(--input-border) !important;
-border-radius: 10px !important;
-box-shadow:
-inset 0 2px 4px rgba(0, 0, 0, 0.03),
-0 3px 0 var(--wc-shadow-lip);
-text-align: center;
-font-size: 16px !important;
-color: var(--text-color) !important;
-caret-color: var(--text-color);
-transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.word-input-box:focus {
-outline: none;
-border-color: #868e96 !important;
-box-shadow:
-inset 0 2px 4px rgba(0, 0, 0, 0.04),
-0 3px 0 #868e96,
-0 4px 12px rgba(0, 0, 0, 0.08);
-}
+/* 공통 물리 버튼 스타일 (운동 / 가계부 공용) */
 .tactile-btn {
 width: auto !important;
 position: relative;
@@ -420,7 +362,6 @@ outline: none;
 user-select: none;
 -webkit-user-select: none;
 }
-/* 단어 수집 저장/보기 버튼 무채색 적용 */
 .tactile-btn.wc-primary-action {
 height: 46px;
 min-width: 68px;
@@ -458,191 +399,494 @@ box-shadow:
 0 4.5px 0 var(--wc-shadow-lip),
 0 6px 12px rgba(0, 0, 0, 0.09);
 }
-.wc-nav-header {
+
+/* =========================================================
+운동 (Exercise Tracker) 주간 계획표 통합 스타일
+========================================================= */
+.ex-wrapper {
+padding-top: 12px;
 width: 100%;
-display: flex;
-align-items: center;
-justify-content: space-between;
-margin-bottom: 14px;
 }
-.wc-nav-btn {
-height: 36px;
-padding: 0 12px;
-font-size: 0.82rem;
-font-weight: 600;
-color: var(--subtext-color);
-gap: 5px;
-}
-.wc-year-heading {
-font-size: 1rem;
-font-weight: 700;
-color: var(--primary-color);
-}
-.wc-months-list {
+.ex-page-view {
+display: none;
+opacity: 0;
+transition: opacity 0.18s ease;
 width: 100%;
-display: flex;
 flex-direction: column;
-gap: 12px;
-margin-bottom: 12px;
 }
-.month-sheet {
-background-color: var(--item-bg);
-border: 1px solid var(--border-color);
-border-radius: 10px;
-padding: 14px;
-width: 100%;
-}
-.wc-month-header {
+.ex-page-view.active-page {
 display: flex;
-align-items: baseline;
-justify-content: space-between;
-margin-bottom: 10px;
-padding-bottom: 6px;
-border-bottom: 1px dashed var(--input-border);
+opacity: 1;
 }
-.wc-month-title {
-font-size: 0.92rem;
-font-weight: 700;
-color: var(--text-color);
-}
-.wc-month-meta {
-font-size: 0.75rem;
-color: var(--subtext-color);
-font-weight: 600;
-}
-.wc-words-wrap {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-align-items: center;
-}
-.word-chip-btn {
-padding: 8px 13px;
-font-size: 0.88rem;
-font-weight: 600;
-border-radius: 9px;
-line-height: 1.3;
-word-break: keep-all;
-max-width: 100%;
-color: var(--text-color);
-background-color: var(--card-bg);
-}
-.wc-story-dot {
-margin-left: 6px;
-width: 6px;
-height: 6px;
-border-radius: 50%;
-background-color: var(--primary-color);
-display: inline-block;
-flex-shrink: 0;
-}
-.wc-past-years-list {
-width: 100%;
+
+/* PAGE 1: 운동 입력 목록 */
+.ex-rows-container {
 display: flex;
 flex-direction: column;
 gap: 10px;
-margin-top: 4px;
-}
-.wc-year-block {
 width: 100%;
+}
+.ex-row {
 display: flex;
-flex-direction: column;
+align-items: center;
 gap: 8px;
-}
-.wc-year-bar {
-width: 100%;
+padding: 8px 10px;
 background-color: var(--item-bg);
 border: 1px solid var(--border-color);
 border-radius: 10px;
-padding: 10px 14px;
+width: 100%;
+}
+#exercise-card .ex-title-input {
+width: 104px;
+min-width: 82px;
+flex-shrink: 0;
+height: 34px;
+padding: 4px 8px;
+font-size: 0.88rem;
+font-weight: 600;
+border: 1px solid var(--input-border);
+border-radius: 7px;
+background-color: var(--input-bg);
+color: var(--text-color);
+}
+#exercise-card .ex-title-input:focus {
+outline: none;
+border-color: var(--primary-color);
+}
+.ex-circles-wrap {
+flex: 1;
+min-width: 0;
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 6px;
+}
+#exercise-card .ex-circle-btn {
+width: 24px;
+height: 24px;
+padding: 0;
+border-radius: 50%;
+border: 2px solid var(--ex-c, var(--primary-color));
+background-color: transparent;
+cursor: pointer;
+flex-shrink: 0;
+position: relative;
+overflow: hidden;
+transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+touch-action: manipulation;
+user-select: none;
+-webkit-user-select: none;
+-webkit-touch-callout: none;
+}
+#exercise-card .ex-circle-btn:active {
+transform: scale(0.9);
+}
+#exercise-card .ex-circle-btn.state-half {
+background: linear-gradient(90deg, var(--ex-c, var(--primary-color)) 50%, transparent 50%);
+}
+#exercise-card .ex-circle-btn.state-full {
+background-color: var(--ex-c, var(--primary-color));
+}
+#exercise-card .ex-circle-btn.is-long-pressing {
+transform: scale(0.76);
+opacity: 0.6;
+}
+#exercise-card .ex-add-circle-btn {
+width: 24px;
+height: 24px;
+padding: 0;
+border-radius: 50%;
+border: 1.5px dashed var(--input-border);
+background-color: transparent;
+color: var(--subtext-color);
+font-size: 0.95rem;
+font-weight: 700;
+line-height: 1;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+flex-shrink: 0;
+transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+#exercise-card .ex-add-circle-btn:hover {
+border-color: var(--primary-color);
+color: var(--primary-color);
+background-color: var(--card-bg);
+}
+#exercise-card .ex-row-del-btn {
+width: 20px;
+height: 20px;
+padding: 0;
+border: none;
+background: transparent;
+color: #adb5bd;
+font-size: 0.95rem;
+line-height: 1;
+cursor: pointer;
+flex-shrink: 0;
+border-radius: 4px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: color 0.15s ease, background-color 0.15s ease;
+}
+#exercise-card .ex-row-del-btn:hover {
+color: #e03131;
+background-color: rgba(224, 49, 49, 0.1);
+}
+.ex-add-row-wrap {
+display: flex;
+justify-content: center;
+margin-top: 10px;
+}
+#exercise-card .ex-add-row-btn {
+width: auto;
+padding: 5px 14px;
+font-size: 0.8rem;
+font-weight: 600;
+color: var(--subtext-color);
+background-color: transparent;
+border: 1px dashed var(--input-border);
+border-radius: 999px;
+cursor: pointer;
+transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+#exercise-card .ex-add-row-btn:hover {
+border-color: var(--primary-color);
+color: var(--primary-color);
+background-color: var(--item-bg);
+}
+.ex-bottom-nav {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 18px;
+margin-top: 14px;
+padding-top: 10px;
+border-top: 1px dashed var(--border-color);
+}
+#exercise-card .ex-text-nav-btn {
+width: auto;
+padding: 4px 10px;
+border: none;
+background: transparent;
+color: var(--subtext-color);
+font-size: 0.86rem;
+font-weight: 600;
+cursor: pointer;
+border-radius: 6px;
+transition: color 0.15s ease, background-color 0.15s ease;
+}
+#exercise-card .ex-text-nav-btn:hover {
+color: var(--primary-color);
+background-color: var(--item-bg);
+}
+.ex-bottom-divider {
+color: var(--input-border);
+font-size: 0.8rem;
+user-select: none;
+}
+
+/* PAGE 2 & PAGE 3 공통 헤더 */
+.ex-page-header {
 display: flex;
 align-items: center;
 justify-content: space-between;
-}
-.wc-year-label-wrap {
-display: flex;
-align-items: baseline;
+margin-bottom: 12px;
 gap: 8px;
 }
-.wc-year-bar-title {
+#exercise-card .ex-nav-back-btn {
+height: 34px;
+padding: 0 12px;
+font-size: 0.82rem;
+font-weight: 700;
+color: var(--subtext-color);
+gap: 4px;
+}
+.ex-page-title {
 font-size: 0.92rem;
 font-weight: 700;
 color: var(--text-color);
 }
-.wc-year-bar-count {
-font-size: 0.75rem;
-color: var(--subtext-color);
+
+/* PAGE 2: 운동 달력 */
+.ex-cal-month-nav {
+display: flex;
+align-items: center;
+gap: 8px;
 }
-.wc-triangle-btn {
-width: 34px !important;
-height: 32px;
+#exercise-card .ex-cal-nav-btn {
+width: 30px;
+height: 28px;
 padding: 0;
-border-radius: 8px;
-font-size: 0.78rem;
+border: 1px solid var(--border-color);
+border-radius: 6px;
+background: var(--item-bg);
 color: var(--subtext-color);
+font-size: 0.82rem;
+font-weight: 700;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 }
-.triangle-icon {
-display: inline-block;
-transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+.ex-cal-month-label {
+font-size: 0.92rem;
+font-weight: 700;
+color: var(--text-color);
+min-width: 84px;
+text-align: center;
+font-variant-numeric: tabular-nums;
 }
-.triangle-icon.expanded {
-transform: rotate(180deg);
-}
-.wc-word-header-card {
+.ex-cal-grid {
+display: grid;
+grid-template-columns: repeat(7, minmax(0, 1fr));
+gap: 4px;
 width: 100%;
-background-color: var(--item-bg);
+margin-bottom: 8px;
+}
+.ex-cal-weekday {
+text-align: center;
+font-size: 0.76rem;
+font-weight: 700;
+color: var(--subtext-color);
+padding-bottom: 4px;
+}
+.ex-cal-weekday.sun {
+color: #e03131;
+}
+body.dark-mode .ex-cal-weekday.sun {
+color: #ff6b6b;
+}
+.ex-cal-cell {
+background: var(--item-bg);
+border-radius: 7px;
+min-height: 40px;
+padding: 4px 2px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+font-size: 0.84rem;
+font-weight: 600;
+color: var(--text-color);
+cursor: pointer;
+border: 2px solid transparent;
+user-select: none;
+-webkit-user-select: none;
+-webkit-touch-callout: none;
+touch-action: manipulation;
+transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.ex-cal-cell.empty {
+background: transparent;
+cursor: default;
+pointer-events: none;
+}
+.ex-cal-cell.is-today {
+border-color: var(--primary-color);
+box-shadow: 0 0 0 1px var(--primary-color);
+font-weight: 800;
+}
+.ex-cal-cell.is-selected {
+box-shadow: inset 0 0 0 2px var(--text-color);
+}
+.ex-cal-cell.is-exercised.is-mono {
+background-color: #495057;
+color: #ffffff;
+}
+body.dark-mode .ex-cal-cell.is-exercised.is-mono {
+background-color: #ced4da;
+color: #181818;
+}
+.ex-cal-cell.is-long-pressing {
+transform: scale(0.9);
+}
+.ex-cal-hint {
+font-size: 0.72rem;
+color: #868e96;
+text-align: center;
+margin-bottom: 12px;
+}
+.ex-day-detail {
+background: var(--item-bg);
 border: 1px solid var(--border-color);
 border-radius: 10px;
-padding: 12px 16px;
-margin-bottom: 12px;
-text-align: center;
+padding: 12px;
+display: flex;
+flex-direction: column;
+gap: 8px;
 }
-.wc-word-date {
-font-size: 0.75rem;
-color: var(--subtext-color);
-margin-bottom: 4px;
-}
-.wc-word-title {
-font-size: 1.25rem;
-font-weight: 700;
-color: var(--primary-color);
-word-break: keep-all;
-}
-.story-sheet {
-width: 100%;
-min-height: 260px;
-padding: 14px;
-background-color: var(--diary-bg) !important;
-border: 1px solid var(--input-border) !important;
-border-radius: 10px !important;
-font-size: 0.96rem !important;
-line-height: 1.8;
-color: var(--text-color) !important;
-resize: none;
-background-image: linear-gradient(transparent, transparent 27px, var(--wc-line-color) 28px);
-background-size: 100% 28px;
-background-attachment: local;
-}
-.story-sheet:focus {
-outline: none;
-border-color: var(--primary-color) !important;
-}
-.wc-story-footer {
-width: 100%;
+.ex-day-detail-header {
 display: flex;
 align-items: center;
 justify-content: space-between;
-margin-top: 8px;
-padding: 0 2px;
-font-size: 0.75rem;
-color: var(--subtext-color);
+font-size: 0.85rem;
+font-weight: 700;
+color: var(--text-color);
+padding-bottom: 6px;
+border-bottom: 1px dashed var(--input-border);
 }
-.wc-empty-msg {
-width: 100%;
+.ex-day-detail-list {
+display: flex;
+flex-direction: column;
+gap: 7px;
+}
+.ex-detail-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+font-size: 0.84rem;
+}
+.ex-detail-left {
+display: flex;
+align-items: center;
+gap: 6px;
+min-width: 0;
+}
+.ex-detail-name {
+font-weight: 600;
+color: var(--text-color);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.ex-detail-right {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-shrink: 0;
+}
+.ex-mini-circles {
+display: flex;
+align-items: center;
+gap: 3px;
+flex-wrap: wrap;
+justify-content: flex-end;
+}
+.ex-mini-circle {
+width: 11px;
+height: 11px;
+border-radius: 50%;
+border: 1.5px solid var(--ex-c, var(--primary-color));
+display: inline-block;
+}
+.ex-mini-circle.state-half {
+background: linear-gradient(90deg, var(--ex-c, var(--primary-color)) 50%, transparent 50%);
+}
+.ex-mini-circle.state-full {
+background-color: var(--ex-c, var(--primary-color));
+}
+.ex-detail-score {
+font-size: 0.78rem;
+font-weight: 700;
+color: var(--subtext-color);
+font-variant-numeric: tabular-nums;
+min-width: 34px;
+text-align: right;
+}
+
+/* PAGE 3: 운동 설정 */
+.ex-settings-block {
+background: var(--item-bg);
+border: 1px solid var(--border-color);
+border-radius: 10px;
+padding: 12px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin-bottom: 10px;
+}
+.ex-settings-block:last-child {
+margin-bottom: 0;
+}
+.ex-settings-label {
+font-size: 0.84rem;
+font-weight: 700;
+color: var(--text-color);
+}
+.ex-mode-toggle-group {
+display: flex;
+gap: 8px;
+}
+#exercise-card .ex-mode-btn {
+flex: 1;
+padding: 8px 10px;
+font-size: 0.84rem;
+font-weight: 600;
+border: 1.5px solid var(--input-border);
+border-radius: 8px;
+background: var(--card-bg);
+color: var(--subtext-color);
+cursor: pointer;
+transition: all 0.15s ease;
+}
+#exercise-card .ex-mode-btn.active {
+border-color: var(--primary-color);
+background: var(--primary-color);
+color: #ffffff;
+}
+.ex-color-settings-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.ex-color-setting-row {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 6px 8px;
+background: var(--card-bg);
+border: 1px solid var(--border-color);
+border-radius: 8px;
+}
+.ex-color-setting-name {
+flex: 1;
+min-width: 0;
+font-size: 0.85rem;
+font-weight: 600;
+color: var(--text-color);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+#exercise-card .ex-color-hex-input {
+width: 78px;
+padding: 4px 6px;
+font-size: 0.78rem;
+font-family: monospace;
 text-align: center;
-font-size: 0.82rem;
-color: #868e96;
-padding: 24px 0;
+text-transform: uppercase;
+border: 1px dashed var(--input-border);
+border-radius: 5px;
+background: var(--input-bg);
+color: var(--text-color);
+}
+
+/* 운동 달력 날짜 색상 변경 모달 */
+.ex-color-swatches {
+display: grid;
+grid-template-columns: repeat(6, 1fr);
+gap: 8px;
+justify-items: center;
+}
+#ex-day-color-modal .ex-swatch-btn {
+width: 30px;
+height: 30px;
+padding: 0;
+border-radius: 50%;
+border: 2px solid rgba(0, 0, 0, 0.12);
+cursor: pointer;
+transition: transform 0.12s ease;
+}
+#ex-day-color-modal .ex-swatch-btn:active {
+transform: scale(0.88);
+}
+#ex-day-color-modal .ex-swatch-btn.selected {
+border-color: var(--text-color);
+box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--primary-color);
 }
 
 /* =========================================================
@@ -1357,6 +1601,7 @@ gap: 8px;
 
 </style>
 </head>
+
 <body>
 
 <div class="container">
@@ -1483,7 +1728,82 @@ gap: 8px;
 </div>
 </div>
 
-<!-- 가계부 카드 (일기 아래, 단어 수집 위, 기본 접힘 상태) -->
+<!-- 4. 운동 카드 (일기와 가계부 사이, 기본 접힘 상태) -->
+<div class="card" id="exercise-card">
+<div class="toggle-header" onclick="toggleSection('exercise-section', event)">
+<h2>운동</h2>
+<span id="exercise-section-icon" class="toggle-icon">▼</span>
+</div>
+
+<div id="exercise-section-wrapper" class="toggle-wrapper">
+<div class="toggle-inner">
+<div class="ex-wrapper">
+
+<!-- PAGE 1: 오늘 운동 체크 -->
+<div id="ex-page-1" class="ex-page-view active-page">
+<div id="ex-rows-container" class="ex-rows-container"></div>
+
+<div class="ex-add-row-wrap">
+<button type="button" id="ex-add-row-btn" class="ex-add-row-btn">+ 운동 추가</button>
+</div>
+
+<div class="ex-bottom-nav">
+<button type="button" id="ex-go-calendar-btn" class="ex-text-nav-btn">달력</button>
+<span class="ex-bottom-divider">|</span>
+<button type="button" id="ex-go-settings-btn" class="ex-text-nav-btn">설정</button>
+</div>
+</div>
+
+<!-- PAGE 2: 운동 달력 -->
+<div id="ex-page-2" class="ex-page-view">
+<div class="ex-page-header">
+<button type="button" id="ex-back-from-cal-btn" class="tactile-btn ex-nav-back-btn">
+<span>←</span>
+<span>운동</span>
+</button>
+<div class="ex-cal-month-nav">
+<button type="button" id="ex-cal-prev-btn" class="ex-cal-nav-btn" aria-label="이전 달">&lt;</button>
+<span id="ex-cal-month-label" class="ex-cal-month-label"></span>
+<button type="button" id="ex-cal-next-btn" class="ex-cal-nav-btn" aria-label="다음 달">&gt;</button>
+</div>
+</div>
+
+<div id="ex-cal-grid" class="ex-cal-grid"></div>
+<div class="ex-cal-hint">날짜를 누르면 운동량을 보고, 길게 누르면 색깔을 바꿀 수 있어요.</div>
+<div id="ex-day-detail" class="ex-day-detail"></div>
+</div>
+
+<!-- PAGE 3: 운동 설정 -->
+<div id="ex-page-3" class="ex-page-view">
+<div class="ex-page-header">
+<button type="button" id="ex-back-from-settings-btn" class="tactile-btn ex-nav-back-btn">
+<span>←</span>
+<span>운동</span>
+</button>
+<span class="ex-page-title">운동 설정</span>
+<div style="width: 64px;" aria-hidden="true"></div>
+</div>
+
+<div class="ex-settings-block">
+<div class="ex-settings-label">달력 색상 스타일</div>
+<div class="ex-mode-toggle-group">
+<button type="button" id="ex-mode-random-btn" class="ex-mode-btn">랜덤 컬러</button>
+<button type="button" id="ex-mode-mono-btn" class="ex-mode-btn">모노 톤</button>
+</div>
+</div>
+
+<div class="ex-settings-block">
+<div class="ex-settings-label">운동별 동그라미 색상</div>
+<div id="ex-color-settings-list" class="ex-color-settings-list"></div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- 5. 가계부 카드 (운동 아래, 설정 위, 기본 접힘 상태) -->
 <div class="card" id="expense-book-card">
 <div class="toggle-header" onclick="toggleSection('expense-book-section', event)">
 <h2>가계부</h2>
@@ -1584,117 +1904,7 @@ class="tactile-btn wc-primary-action"
 </div>
 </div>
 
-<!-- 4. 단어 수집 카드 (설정 카드 바로 위, 기본 접힘 상태) -->
-<div class="card" id="word-collector-card">
-<div class="toggle-header" onclick="toggleSection('word-collector-section', event)">
-<h2>단어 수집</h2>
-<span id="word-collector-section-icon" class="toggle-icon">▼</span>
-</div>
-
-<div id="word-collector-section-wrapper" class="toggle-wrapper">
-<div class="toggle-inner">
-<div class="wc-wrapper">
-
-<!-- PAGE 1: 첫 페이지 (한 줄 글상자 + 오른쪽 작은 물리 버튼) -->
-<div id="page-1" class="page-view active-page">
-<div class="wc-page1-row">
-<input
-id="word-input"
-type="text"
-autocomplete="off"
-autocorrect="off"
-autocapitalize="off"
-spellcheck="false"
-maxlength="40"
-class="word-input-box"
-aria-label="단어 입력"
-/>
-<button
-id="primary-action-btn"
-type="button"
-class="tactile-btn wc-primary-action"
->
-<span id="primary-btn-label">보기</span>
-</button>
-</div>
-</div>
-
-<!-- PAGE 2: 두 번째 페이지 (월별/연도별 수집 단어 아카이브) -->
-<div id="page-2" class="page-view">
-<div class="wc-nav-header">
-<button
-id="back-to-page1-btn"
-type="button"
-class="tactile-btn wc-nav-btn"
->
-<span>←</span>
-<span>단어 적기</span>
-</button>
-<div>
-<span id="current-year-title" class="wc-year-heading"></span>
-</div>
-</div>
-
-<div id="current-year-months" class="wc-months-list"></div>
-<div id="past-years-section" class="wc-past-years-list"></div>
-</div>
-
-<!-- PAGE 3: 세 번째 페이지 (개별 단어 전용 이야기 확장 페이지) -->
-<div id="page-3" class="page-view">
-<div class="wc-nav-header">
-<button
-id="back-to-page2-btn"
-type="button"
-class="tactile-btn wc-nav-btn"
->
-<span>←</span>
-<span>보관함</span>
-</button>
-
-<div style="display: flex; align-items: center; gap: 8px;">
-<button
-id="delete-word-btn"
-type="button"
-class="tactile-btn wc-nav-btn"
-style="color: #e03131;"
-title="이 단어 삭제"
->
-삭제
-</button>
-<button
-id="save-story-btn"
-type="button"
-class="tactile-btn wc-primary-action"
-style="height: 36px; min-width: 58px; padding: 0 14px; font-size: 0.85rem;"
->
-<span id="save-story-label">저장</span>
-</button>
-</div>
-</div>
-
-<div class="wc-word-header-card">
-<p id="page3-word-date" class="wc-word-date"></p>
-<div id="page3-word-title" class="wc-word-title"></div>
-</div>
-
-<div style="display: flex; flex-direction: column; width: 100%;">
-<textarea
-id="story-textarea"
-class="story-sheet"
-></textarea>
-<div class="wc-story-footer">
-<span id="story-status-msg">글을 적으면 자동으로 기록됩니다</span>
-<span id="story-char-count">0자</span>
-</div>
-</div>
-</div>
-
-</div>
-</div>
-</div>
-</div>
-
-<!-- 5. 통합 설정 카드 -->
+<!-- 6. 통합 설정 카드 -->
 <div class="card">
 <div class="toggle-header" onclick="toggleSection('settings-master', event)">
 <h2>설정</h2>
@@ -1918,20 +2128,19 @@ class="story-sheet"
 </div>
 </div>
 
-<!-- 단어 삭제 확인 모달 -->
-<div id="delete-modal" class="modal-overlay" onclick="document.getElementById('delete-modal').style.display='none'">
-<div class="modal-content" style="max-width: 310px; text-align: center;" onclick="event.stopPropagation()">
-<h3 style="font-size: 1rem; margin-bottom: 2px;">단어를 지울까요?</h3>
-<p style="font-size: 0.82rem; color: var(--subtext-color); line-height: 1.5; margin-bottom: 6px;">
-수집한 단어와 함께 적어둔 이야기가 모두 사라집니다.
-</p>
-<div style="display: flex; gap: 8px; justify-content: center;">
-<button id="cancel-delete-btn" type="button" class="tactile-btn" style="flex: 1; height: 40px; font-size: 0.85rem; font-weight: 600;">
-취소
-</button>
-<button id="confirm-delete-btn" type="button" class="tactile-btn" style="flex: 1; height: 40px; font-size: 0.85rem; font-weight: 700; color: #e03131;">
-지우기
-</button>
+<!-- 운동 달력 날짜 색상 변경 모달 -->
+<div id="ex-day-color-modal" class="modal-overlay" onclick="exCloseDayColorModal()">
+<div class="modal-content" style="max-width: 320px;" onclick="event.stopPropagation()">
+<h3 id="ex-day-color-title" style="font-size: 0.96rem; text-align: center;">날짜 색상 변경</h3>
+<div id="ex-day-color-swatches" class="ex-color-swatches"></div>
+<div style="display: flex; align-items: center; gap: 8px;">
+<input type="color" id="ex-day-color-picker" class="color-preview" value="#FF8787" style="width: 36px; height: 36px; flex-shrink: 0;">
+<input type="text" id="ex-day-color-hex" maxlength="7" placeholder="#FF8787" style="flex: 1; padding: 7px 8px; font-size: 0.84rem; font-family: monospace; text-transform: uppercase;">
+<button type="button" id="ex-day-color-apply-btn" class="btn-primary" style="width: auto; padding: 7px 12px; font-size: 0.82rem; white-space: nowrap;">적용</button>
+</div>
+<div style="display: flex; gap: 8px;">
+<button type="button" id="ex-day-color-random-btn" class="btn-cancel" style="flex: 1; padding: 8px; font-size: 0.82rem;">랜덤 색</button>
+<button type="button" class="btn-cancel" style="flex: 1; padding: 8px; font-size: 0.82rem;" onclick="exCloseDayColorModal()">닫기</button>
 </div>
 </div>
 </div>
@@ -2274,106 +2483,6 @@ const btnDarkModeToggle = document.getElementById('btn-darkmode-toggle');
 const swCountdownDisplay = document.getElementById('sw-countdown');
 const swTargetTimeInput = document.getElementById('sw-target-time');
 
-/********************************************************************
-* 단어 수집 (Word Collector) 상태, 스토리지 및 CRDT 동기화 연동
-********************************************************************/
-const STORAGE_KEY = 'novel_word_collector_v1';
-
-function getTodayParts() {
-const now = new Date();
-return {
-year: now.getFullYear(),
-month: now.getMonth() + 1,
-day: now.getDate(),
-iso: now.toISOString()
-};
-}
-
-function getInitialSeedWords() {
-const today = getTodayParts();
-const pastYear = today.year > 2025 ? 2025 : today.year - 1;
-return [
-{
-id: 'seed-2025-1',
-word: '윤슬',
-story: '강물 위로 부서지는 오후 네 시의 햇빛.\n주인공이 처음으로 고향 역에서 기차를 기다리던 날, 강 건너편을 바라보며 떠올린 단어.',
-year: pastYear,
-month: 5,
-day: 14,
-createdAt: `${pastYear}-05-14T07:00:00.000Z`
-},
-{
-id: 'seed-2025-2',
-word: '오래된 우체통',
-story: '페인트가 벗겨진 붉은 우체통 안에 10년 전 부치지 못한 편지 한 통이 남아 있었다.',
-year: pastYear,
-month: 9,
-day: 3,
-createdAt: `${pastYear}-09-03T11:30:00.000Z`
-},
-{
-id: 'seed-2025-3',
-word: '첫눈의 냄새',
-story: '눈이 내리기 직전 차갑고 젖은 공기 속에서 나는 특유의 고요한 냄새.',
-year: pastYear,
-month: 12,
-day: 2,
-createdAt: `${pastYear}-12-02T14:20:00.000Z`
-}
-];
-}
-
-let appState = {
-words: [],
-page1ButtonMode: 'view',
-expandedYears: {},
-activeWordId: null
-};
-
-async function loadWordsFromStorage() {
-try {
-const idbWords = await idbGet('study_word_collector');
-if (idbWords && Array.isArray(idbWords)) {
-appState.words = idbWords;
-try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.words)); } catch (_) {}
-return;
-}
-let raw = null;
-try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-if (!raw) {
-appState.words = getInitialSeedWords();
-persistWordsLocalOnly();
-} else {
-const parsed = JSON.parse(raw);
-appState.words = Array.isArray(parsed) ? parsed : getInitialSeedWords();
-await idbSet('study_word_collector', appState.words);
-}
-} catch (e) {
-appState.words = getInitialSeedWords();
-}
-}
-
-function persistWordsLocalOnly() {
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.words));
-} catch (_) {}
-try {
-idbSet('study_word_collector', appState.words);
-} catch (_) {}
-}
-
-function buildWordMetaPayload(wordObj) {
-return {
-id: wordObj.id,
-word: wordObj.word,
-year: Number(wordObj.year),
-month: Number(wordObj.month),
-day: Number(wordObj.day),
-createdAt: wordObj.createdAt,
-deleted: false
-};
-}
-
 let audioCtx = null;
 function playTactileSound(type) {
 try {
@@ -2517,420 +2626,963 @@ releaseUp();
 });
 }
 
-const page1El = document.getElementById('page-1');
-const page2El = document.getElementById('page-2');
-const page3El = document.getElementById('page-3');
+/********************************************************************
+* 운동 (Exercise Tracker) 상태, 동그라미 체크, 달력, 설정 및 동기화 연동
+********************************************************************/
+const EX_CIRCLE_COLORS = [
+'#513D86', '#E76F51', '#228BE6', '#40C057', '#F5A623',
+'#E83E8C', '#12B886', '#7950F2', '#FA5252', '#343A40'
+];
 
-function showPage(pageNumber) {
-[page1El, page2El, page3El].forEach((el, idx) => {
-if (idx + 1 === pageNumber) {
-el.classList.add('active-page');
-} else {
-el.classList.remove('active-page');
-}
-});
-}
+const EX_CAL_RANDOM_PALETTE = [
+'#FF8787', '#FFA94D', '#FFD43B', '#69DB7C', '#38D9A9', '#4DABF7',
+'#748FFC', '#9775FA', '#DA77F2', '#F783AC', '#A9E34B', '#66D9E8'
+];
 
-const wordInputEl = document.getElementById('word-input');
-const primaryActionBtn = document.getElementById('primary-action-btn');
-const primaryBtnLabel = document.getElementById('primary-btn-label');
-let wordEnterInFlight = false;
-
-function setPage1ButtonMode(mode) {
-appState.page1ButtonMode = mode;
-primaryBtnLabel.textContent = mode === 'view' ? '보기' : '저장';
+function exGetDefaultItems() {
+return [
+{ id: 'ex_default_1', name: '', count: 5, color: '#513D86', order: 0, deleted: false }
+];
 }
 
-wordInputEl.addEventListener('focus', () => {
-if (appState.page1ButtonMode !== 'save') {
-setPage1ButtonMode('save');
-}
-});
-
-wordInputEl.addEventListener('input', () => {
-if (appState.page1ButtonMode !== 'save') {
-setPage1ButtonMode('save');
-}
-});
-
-wordInputEl.addEventListener('keydown', (e) => {
-if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !isComposingText) {
-e.preventDefault();
-if (wordEnterInFlight) return;
-wordEnterInFlight = true;
-primaryActionBtn.classList.add('is-pressed');
-playTactileSound('down');
-setTimeout(() => {
-primaryActionBtn.classList.remove('is-pressed');
-primaryActionBtn.classList.add('is-releasing');
-playTactileSound('up');
-setTimeout(() => {
-primaryActionBtn.classList.remove('is-releasing');
-wordEnterInFlight = false;
-handlePrimaryButtonAction();
-}, 145);
-}, 90);
-}
-});
-
-function handlePrimaryButtonAction() {
-if (isApplyingRemoteSync || isWipingInProgress) return;
-const trimmedWord = wordInputEl.value.trim();
-
-if (appState.page1ButtonMode === 'view' && trimmedWord.length === 0) {
-renderPage2Archive();
-showPage(2);
-return;
-}
-
-if (trimmedWord.length > 0) {
-const today = getTodayParts();
-const newEntry = {
-id: 'word-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7),
-word: trimmedWord,
-story: '',
-year: today.year,
-month: today.month,
-day: today.day,
-createdAt: today.iso
+const exState = {
+items: exGetDefaultItems(),
+logs: {},
+settings: {
+calColorMode: 'random'
+},
+calYear: new Date().getFullYear(),
+calMonth: new Date().getMonth(),
+selectedDateStr: '',
+colorModalDateStr: null
 };
 
-appState.words.push(newEntry);
+let exInitialized = false;
+let exLastKnownDateStr = '';
 
-const wKey = `word:${newEntry.id}`;
-const sKey = `word_story:${newEntry.id}`;
-explicitDeleteFlags[wKey] = false;
-explicitDeleteFlags[sKey] = false;
+function exFormatDateStr(d) {
+const y = d.getFullYear();
+const m = String(d.getMonth() + 1).padStart(2, '0');
+const day = String(d.getDate()).padStart(2, '0');
+return `${y}-${m}-${day}`;
+}
 
-markUpdatedAndSync(wKey, buildWordMetaPayload(newEntry), { isEdit: true, explicitEmpty: false });
-markUpdatedAndSync(sKey, '', { isEdit: false, explicitEmpty: false });
+function exGetTodayStr() {
+return exFormatDateStr(new Date());
+}
+
+function exPickRandomDayColor(excludeColor = '') {
+const pool = EX_CAL_RANDOM_PALETTE.filter(c => c.toUpperCase() !== String(excludeColor || '').toUpperCase());
+const arr = pool.length > 0 ? pool : EX_CAL_RANDOM_PALETTE;
+return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function exGetContrastTextColor(hex) {
+const valid = normalizeHexColor(hex);
+if (!valid) return '#ffffff';
+const r = parseInt(valid.slice(1, 3), 16);
+const g = parseInt(valid.slice(3, 5), 16);
+const b = parseInt(valid.slice(5, 7), 16);
+return ((r * 299 + g * 587 + b * 114) / 1000) < 152 ? '#ffffff' : '#212529';
+}
+
+function exNormalizeItem(raw, fallbackIdx = 0) {
+if (!raw || typeof raw !== 'object' || !raw.id) return null;
+const countNum = Math.max(0, Math.min(20, Number.isFinite(Number(raw.count)) ? Math.floor(Number(raw.count)) : 5));
+const colorHex = normalizeHexColor(raw.color) || EX_CIRCLE_COLORS[fallbackIdx % EX_CIRCLE_COLORS.length];
+return {
+id: String(raw.id),
+name: typeof raw.name === 'string' ? raw.name : '',
+count: countNum,
+color: colorHex,
+order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : fallbackIdx,
+deleted: Boolean(raw.deleted)
+};
+}
+
+function exNormalizeLog(dateStr, raw) {
+if (!raw || typeof raw !== 'object') return null;
+const cleanItems = {};
+if (raw.items && typeof raw.items === 'object') {
+Object.keys(raw.items).forEach((exId) => {
+const it = raw.items[exId];
+if (!it || typeof it !== 'object') return;
+const rawCircles = Array.isArray(it.circles) ? it.circles : [];
+const countNum = Math.max(rawCircles.length, Number.isFinite(Number(it.count)) ? Math.floor(Number(it.count)) : rawCircles.length);
+const circles = Array.from({ length: Math.min(20, Math.max(0, countNum)) }, (_, idx) => {
+const v = Number(rawCircles[idx]);
+return (v === 1 || v === 2) ? v : 0;
+});
+cleanItems[exId] = {
+name: typeof it.name === 'string' ? it.name : '',
+color: normalizeHexColor(it.color) || '#513D86',
+count: circles.length,
+circles
+};
+});
+}
+return {
+dateStr: String(dateStr || raw.dateStr || ''),
+color: normalizeHexColor(raw.color) || '',
+colorCustom: Boolean(raw.colorCustom),
+items: cleanItems
+};
+}
+
+function exEnsureActiveItemExists() {
+const active = (exState.items || []).filter(it => it && !it.deleted);
+if (active.length === 0) {
+const fallback = {
+id: 'ex_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+name: '',
+count: 5,
+color: '#513D86',
+order: (exState.items || []).length,
+deleted: false
+};
+exState.items.push(fallback);
+}
+exState.items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+function exGetActiveItems() {
+return (exState.items || [])
+.filter(it => it && !it.deleted)
+.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+function exHasExercisedOnDate(dateStr) {
+const log = exState.logs[dateStr];
+if (!log || !log.items) return false;
+return Object.values(log.items).some(it => Array.isArray(it.circles) && it.circles.some(v => Number(v) > 0));
+}
+
+function exGetTodayCirclesFor(exItem) {
+const todayStr = exGetTodayStr();
+const log = exState.logs[todayStr];
+const count = Math.max(0, Math.min(20, Number(exItem.count) || 0));
+const existing = (log && log.items && log.items[exItem.id] && Array.isArray(log.items[exItem.id].circles))
+? log.items[exItem.id].circles
+: [];
+return Array.from({ length: count }, (_, idx) => {
+const v = Number(existing[idx]);
+return (v === 1 || v === 2) ? v : 0;
+});
+}
+
+function exSyncTodayLogEntryMeta(exItem) {
+const todayStr = exGetTodayStr();
+const log = exState.logs[todayStr];
+if (!log || !log.items || !log.items[exItem.id]) return;
+const entry = log.items[exItem.id];
+entry.name = exItem.name || '';
+entry.color = exItem.color || '#513D86';
+const nextCount = Math.max(0, Math.min(20, Number(exItem.count) || 0));
+const prevCircles = Array.isArray(entry.circles) ? entry.circles : [];
+entry.count = nextCount;
+entry.circles = Array.from({ length: nextCount }, (_, idx) => {
+const v = Number(prevCircles[idx]);
+return (v === 1 || v === 2) ? v : 0;
+});
+markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
+}
+
+function exBindTapAndLongPress(el, onTap, onLongPress) {
+let pressTimer = null;
+let visualTimer = null;
+let longPressed = false;
+let moved = false;
+let activePointerId = null;
+let startX = 0;
+let startY = 0;
+
+const clearTimers = () => {
+if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+if (visualTimer) { clearTimeout(visualTimer); visualTimer = null; }
+el.classList.remove('is-long-pressing');
+};
+
+el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+el.addEventListener('pointerdown', (e) => {
+if (e.pointerType === 'mouse' && e.button !== 0) return;
+clearTimers();
+activePointerId = e.pointerId;
+longPressed = false;
+moved = false;
+startX = e.clientX;
+startY = e.clientY;
+
+visualTimer = setTimeout(() => {
+visualTimer = null;
+if (!moved && activePointerId !== null) {
+el.classList.add('is-long-pressing');
+}
+}, 140);
+
+pressTimer = setTimeout(() => {
+pressTimer = null;
+if (!moved && activePointerId !== null) {
+longPressed = true;
+el.classList.remove('is-long-pressing');
+if (typeof onLongPress === 'function') onLongPress();
+}
+}, 520);
+});
+
+el.addEventListener('pointermove', (e) => {
+if (activePointerId === null || e.pointerId !== activePointerId) return;
+if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+moved = true;
+clearTimers();
+}
+});
+
+el.addEventListener('pointerup', (e) => {
+if (activePointerId === null || e.pointerId !== activePointerId) return;
+const shouldTap = !longPressed && !moved;
+activePointerId = null;
+clearTimers();
+if (shouldTap && typeof onTap === 'function') {
+onTap();
+}
+});
+
+const cancelHandler = () => {
+activePointerId = null;
+clearTimers();
+};
+el.addEventListener('pointercancel', cancelHandler);
+el.addEventListener('pointerleave', cancelHandler);
+}
+
+const exPage1El = document.getElementById('ex-page-1');
+const exPage2El = document.getElementById('ex-page-2');
+const exPage3El = document.getElementById('ex-page-3');
+const exRowsContainerEl = document.getElementById('ex-rows-container');
+const exCalGridEl = document.getElementById('ex-cal-grid');
+const exCalMonthLabelEl = document.getElementById('ex-cal-month-label');
+const exDayDetailEl = document.getElementById('ex-day-detail');
+const exColorSettingsListEl = document.getElementById('ex-color-settings-list');
+const exModeRandomBtn = document.getElementById('ex-mode-random-btn');
+const exModeMonoBtn = document.getElementById('ex-mode-mono-btn');
+const exDayColorModalEl = document.getElementById('ex-day-color-modal');
+const exDayColorTitleEl = document.getElementById('ex-day-color-title');
+const exDayColorSwatchesEl = document.getElementById('ex-day-color-swatches');
+const exDayColorPickerEl = document.getElementById('ex-day-color-picker');
+const exDayColorHexEl = document.getElementById('ex-day-color-hex');
+
+function exShowPage(pageNum) {
+if (!exPage1El || !exPage2El || !exPage3El) return;
+[exPage1El, exPage2El, exPage3El].forEach((el, idx) => {
+el.classList.toggle('active-page', idx + 1 === pageNum);
+});
+if (pageNum === 1) {
+exRenderPage1();
+} else if (pageNum === 2) {
+const now = new Date();
+exState.calYear = now.getFullYear();
+exState.calMonth = now.getMonth();
+exState.selectedDateStr = exFormatDateStr(now);
+exLastKnownDateStr = exState.selectedDateStr;
+exRenderCalendar();
+exRenderDayDetail();
+} else if (pageNum === 3) {
+exRenderSettingsPage();
+}
+}
+
+function exHandleCircleTap(exId, circleIdx) {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const exItem = exState.items.find(it => it && it.id === exId && !it.deleted);
+if (!exItem) return;
+
+const todayStr = exGetTodayStr();
+if (!exState.logs[todayStr]) {
+exState.logs[todayStr] = {
+dateStr: todayStr,
+color: exPickRandomDayColor(),
+colorCustom: false,
+items: {}
+};
+}
+const log = exState.logs[todayStr];
+if (!log.items) log.items = {};
+
+const circles = exGetTodayCirclesFor(exItem);
+if (circleIdx < 0 || circleIdx >= circles.length) return;
+
+// 비어있음(0) -> 절반(1) -> 전체(2) -> 비어있음(0)
+circles[circleIdx] = (circles[circleIdx] + 1) % 3;
+
+log.items[exItem.id] = {
+name: exItem.name || '',
+color: exItem.color || '#513D86',
+count: circles.length,
+circles
+};
+
+if (exHasExercisedOnDate(todayStr) && !normalizeHexColor(log.color)) {
+log.color = exPickRandomDayColor();
+}
+
+playTactileSound(circles[circleIdx] === 0 ? 'down' : 'up');
+markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
 saveData();
+exRenderPage1();
+}
 
-wordInputEl.value = '';
-wordInputEl.blur();
-setPage1ButtonMode('view');
+function exHandleCircleLongPress(exId, circleIdx) {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const exItem = exState.items.find(it => it && it.id === exId && !it.deleted);
+if (!exItem || exItem.count <= 0) return;
+
+const todayStr = exGetTodayStr();
+const log = exState.logs[todayStr];
+if (log && log.items && log.items[exItem.id] && Array.isArray(log.items[exItem.id].circles)) {
+const arr = exGetTodayCirclesFor(exItem);
+arr.splice(circleIdx, 1);
+log.items[exItem.id].circles = arr;
+log.items[exItem.id].count = arr.length;
+markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
+}
+
+exItem.count = Math.max(0, (Number(exItem.count) || 0) - 1);
+playTactileSound('down');
+markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
+saveData();
+exRenderPage1();
+}
+
+function exHandleAddCircle(exId) {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const exItem = exState.items.find(it => it && it.id === exId && !it.deleted);
+if (!exItem) return;
+if ((Number(exItem.count) || 0) >= 20) return;
+
+exItem.count = (Number(exItem.count) || 0) + 1;
+playTactileSound('up');
+exSyncTodayLogEntryMeta(exItem);
+markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
+saveData();
+exRenderPage1();
+}
+
+function exAddExerciseRow() {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const active = exGetActiveItems();
+const nextColor = EX_CIRCLE_COLORS[active.length % EX_CIRCLE_COLORS.length];
+const newItem = {
+id: 'ex_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+name: '',
+count: 5,
+color: nextColor,
+order: (exState.items || []).length,
+deleted: false
+};
+exState.items.push(newItem);
+playTactileSound('up');
+markUpdatedAndSync(`ex_item:${newItem.id}`, exNormalizeItem(newItem), { isEdit: true, explicitEmpty: false });
+saveData();
+exRenderPage1();
+
+setTimeout(() => {
+const inp = exRowsContainerEl ? exRowsContainerEl.querySelector(`input[data-ex-id="${newItem.id}"]`) : null;
+if (inp) inp.focus();
+}, 20);
+}
+
+function exDeleteExerciseRow(exId) {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const active = exGetActiveItems();
+if (active.length <= 1) return;
+const target = exState.items.find(it => it && it.id === exId);
+if (!target) return;
+
+saveSnapshotToVault(`운동 '${target.name || '항목'}' 삭제 전 백업`);
+target.deleted = true;
+markUpdatedAndSync(`ex_item:${target.id}`, exNormalizeItem(target), { isEdit: true, explicitEmpty: true });
+saveData();
+exRenderPage1();
+}
+
+function exRenderPage1() {
+if (!exRowsContainerEl) return;
+exEnsureActiveItemExists();
+
+const act = document.activeElement;
+const focusedExId = (act && act.classList && act.classList.contains('ex-title-input')) ? act.dataset.exId : null;
+let savedSelStart = null;
+let savedSelEnd = null;
+if (focusedExId) {
+try {
+savedSelStart = act.selectionStart;
+savedSelEnd = act.selectionEnd;
+} catch (_) {}
+}
+
+const activeItems = exGetActiveItems();
+exRowsContainerEl.innerHTML = '';
+
+activeItems.forEach((exItem) => {
+const row = document.createElement('div');
+row.className = 'ex-row';
+
+const titleInp = document.createElement('input');
+titleInp.type = 'text';
+titleInp.className = 'ex-title-input';
+titleInp.placeholder = '운동 이름';
+titleInp.maxLength = 20;
+titleInp.autocomplete = 'off';
+titleInp.value = exItem.name || '';
+titleInp.dataset.exId = exItem.id;
+titleInp.addEventListener('input', () => {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+exItem.name = titleInp.value;
+exSyncTodayLogEntryMeta(exItem);
+markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
+saveData();
+});
+row.appendChild(titleInp);
+
+const circlesWrap = document.createElement('div');
+circlesWrap.className = 'ex-circles-wrap';
+const circles = exGetTodayCirclesFor(exItem);
+
+circles.forEach((stateVal, cIdx) => {
+const cBtn = document.createElement('button');
+cBtn.type = 'button';
+cBtn.className = 'ex-circle-btn' + (stateVal === 1 ? ' state-half' : (stateVal === 2 ? ' state-full' : ''));
+cBtn.style.setProperty('--ex-c', exItem.color || '#513D86');
+cBtn.setAttribute('aria-label', `${exItem.name || '운동'} ${cIdx + 1}번 동그라미`);
+cBtn.title = '짧게 누르면 절반씩 채우기 · 길게 누르면 삭제';
+
+exBindTapAndLongPress(
+cBtn,
+() => exHandleCircleTap(exItem.id, cIdx),
+() => exHandleCircleLongPress(exItem.id, cIdx)
+);
+circlesWrap.appendChild(cBtn);
+});
+
+const addCircleBtn = document.createElement('button');
+addCircleBtn.type = 'button';
+addCircleBtn.className = 'ex-add-circle-btn';
+addCircleBtn.textContent = '+';
+addCircleBtn.title = '동그라미 추가';
+addCircleBtn.setAttribute('aria-label', '동그라미 추가');
+addCircleBtn.addEventListener('click', () => exHandleAddCircle(exItem.id));
+circlesWrap.appendChild(addCircleBtn);
+
+row.appendChild(circlesWrap);
+
+if (activeItems.length > 1) {
+const delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'ex-row-del-btn';
+delBtn.textContent = '×';
+delBtn.title = '운동 항목 삭제';
+delBtn.setAttribute('aria-label', '운동 항목 삭제');
+delBtn.addEventListener('click', () => exDeleteExerciseRow(exItem.id));
+row.appendChild(delBtn);
+}
+
+exRowsContainerEl.appendChild(row);
+});
+
+if (focusedExId) {
+const restoreEl = exRowsContainerEl.querySelector(`input[data-ex-id="${focusedExId}"]`);
+if (restoreEl) {
+restoreEl.focus();
+if (savedSelStart !== null) {
+try { restoreEl.setSelectionRange(savedSelStart, savedSelEnd); } catch (_) {}
+}
+}
+}
+}
+
+function exRenderCalendar() {
+if (!exCalGridEl || !exCalMonthLabelEl) return;
+const year = exState.calYear;
+const month = exState.calMonth;
+exCalMonthLabelEl.textContent = `${year}년 ${month + 1}월`;
+exCalGridEl.innerHTML = '';
+
+const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+weekdays.forEach((label, idx) => {
+const head = document.createElement('div');
+head.className = 'ex-cal-weekday' + (idx === 6 ? ' sun' : '');
+head.textContent = label;
+exCalGridEl.appendChild(head);
+});
+
+const firstDay = new Date(year, month, 1).getDay();
+const daysInMonth = new Date(year, month + 1, 0).getDate();
+const emptyCells = firstDay === 0 ? 6 : firstDay - 1;
+
+for (let e = 0; e < emptyCells; e++) {
+const emptyDiv = document.createElement('div');
+emptyDiv.className = 'ex-cal-cell empty';
+exCalGridEl.appendChild(emptyDiv);
+}
+
+const todayStr = exGetTodayStr();
+const isMono = exState.settings && exState.settings.calColorMode === 'mono';
+
+for (let day = 1; day <= daysInMonth; day++) {
+const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+const cell = document.createElement('div');
+cell.className = 'ex-cal-cell';
+
+if (dateStr === todayStr) cell.classList.add('is-today');
+if (dateStr === exState.selectedDateStr) cell.classList.add('is-selected');
+
+const exercised = exHasExercisedOnDate(dateStr);
+if (exercised) {
+cell.classList.add('is-exercised');
+const log = exState.logs[dateStr];
+if (isMono) {
+cell.classList.add('is-mono');
 } else {
-if (appState.page1ButtonMode === 'save') {
-wordInputEl.blur();
-setPage1ButtonMode('view');
+if (!log.color) {
+log.color = exPickRandomDayColor();
 }
+cell.style.backgroundColor = log.color;
+cell.style.color = exGetContrastTextColor(log.color);
 }
 }
 
-bindTactileButton(primaryActionBtn, handlePrimaryButtonAction);
+cell.textContent = String(day);
 
-const currentYearTitleEl = document.getElementById('current-year-title');
-const currentYearMonthsEl = document.getElementById('current-year-months');
-const pastYearsSectionEl = document.getElementById('past-years-section');
-const backToPage1Btn = document.getElementById('back-to-page1-btn');
+exBindTapAndLongPress(
+cell,
+() => {
+exState.selectedDateStr = dateStr;
+exRenderCalendar();
+exRenderDayDetail();
+},
+() => {
+if (!exHasExercisedOnDate(dateStr)) return;
+exOpenDayColorModal(dateStr);
+}
+);
 
-bindTactileButton(backToPage1Btn, () => {
-showPage(1);
+exCalGridEl.appendChild(cell);
+}
+}
+
+function exFormatScoreNum(halfUnits) {
+const val = halfUnits / 2;
+return Number.isInteger(val) ? String(val) : val.toFixed(1);
+}
+
+function exRenderDayDetail() {
+if (!exDayDetailEl) return;
+const dateStr = exState.selectedDateStr || exGetTodayStr();
+const [y, m, d] = dateStr.split('-').map(Number);
+const log = exState.logs[dateStr];
+const isToday = (dateStr === exGetTodayStr());
+
+const activeEntries = [];
+let totalHalfUnits = 0;
+
+if (log && log.items) {
+Object.keys(log.items).forEach((exId) => {
+const rec = log.items[exId];
+if (!rec || !Array.isArray(rec.circles)) return;
+const halfSum = rec.circles.reduce((acc, v) => acc + (v === 2 ? 2 : (v === 1 ? 1 : 0)), 0);
+if (halfSum <= 0) return;
+
+const liveItem = exState.items.find(it => it && it.id === exId);
+const displayName = (isToday && liveItem ? liveItem.name : rec.name) || (liveItem && liveItem.name) || '운동';
+const displayColor = (isToday && liveItem ? liveItem.color : rec.color) || (liveItem && liveItem.color) || '#513D86';
+
+totalHalfUnits += halfSum;
+activeEntries.push({
+name: displayName,
+color: displayColor,
+circles: rec.circles,
+halfSum,
+totalCount: rec.circles.length
 });
-
-function createMonthlyLayoutsForYear(year, wordsInYear) {
-const wrapper = document.createElement('div');
-wrapper.className = 'wc-months-list';
-wrapper.style.marginBottom = '0';
-
-const monthGroups = {};
-for (let m = 1; m <= 12; m++) {
-monthGroups[m] = [];
-}
-
-wordsInYear.forEach((item) => {
-const m = Number(item.month) || 1;
-if (monthGroups[m]) {
-monthGroups[m].push(item);
-}
-});
-
-const monthsToShow = [];
-for (let m = 12; m >= 1; m--) {
-if (monthGroups[m].length > 0) {
-monthsToShow.push(m);
-}
-}
-
-if (monthsToShow.length === 0) {
-const emptyMsg = document.createElement('div');
-emptyMsg.className = 'wc-empty-msg';
-emptyMsg.textContent = '아직 수집된 단어가 없습니다.';
-wrapper.appendChild(emptyMsg);
-return wrapper;
-}
-
-monthsToShow.forEach((monthNum) => {
-const items = monthGroups[monthNum].slice().sort((a, b) => {
-const ca = String(a.createdAt || '');
-const cb = String(b.createdAt || '');
-if (ca && cb && ca !== cb) return ca.localeCompare(cb);
-const dayDiff = (Number(a.day) || 0) - (Number(b.day) || 0);
-if (dayDiff !== 0) return dayDiff;
-return String(a.id || '').localeCompare(String(b.id || ''));
-});
-
-const monthCard = document.createElement('div');
-monthCard.className = 'month-sheet';
-
-const headerRow = document.createElement('div');
-headerRow.className = 'wc-month-header';
-
-const monthTitle = document.createElement('span');
-monthTitle.className = 'wc-month-title';
-monthTitle.textContent = `${monthNum}월`;
-
-const monthMeta = document.createElement('span');
-monthMeta.className = 'wc-month-meta';
-monthMeta.textContent = `${items.length}개의 단어`;
-
-headerRow.appendChild(monthTitle);
-headerRow.appendChild(monthMeta);
-monthCard.appendChild(headerRow);
-
-const wordsContainer = document.createElement('div');
-wordsContainer.className = 'wc-words-wrap';
-
-items.forEach((wordObj) => {
-const wordBtn = document.createElement('button');
-wordBtn.type = 'button';
-wordBtn.className = 'tactile-btn word-chip-btn';
-
-const labelSpan = document.createElement('span');
-labelSpan.textContent = wordObj.word;
-wordBtn.appendChild(labelSpan);
-
-if (wordObj.story && wordObj.story.trim().length > 0) {
-const dotSpan = document.createElement('span');
-dotSpan.className = 'wc-story-dot';
-wordBtn.appendChild(dotSpan);
-}
-
-bindTactileButton(wordBtn, () => {
-openPage3ForWord(wordObj.id);
-});
-
-wordsContainer.appendChild(wordBtn);
-});
-
-monthCard.appendChild(wordsContainer);
-wrapper.appendChild(monthCard);
-});
-
-return wrapper;
-}
-
-function renderPage2Archive() {
-const today = getTodayParts();
-const currentYear = today.year;
-
-currentYearTitleEl.textContent = `${currentYear}년`;
-currentYearMonthsEl.innerHTML = '';
-pastYearsSectionEl.innerHTML = '';
-
-const currentYearWords = appState.words.filter((w) => Number(w.year) === currentYear);
-const currentYearLayout = createMonthlyLayoutsForYear(currentYear, currentYearWords);
-currentYearMonthsEl.appendChild(currentYearLayout);
-
-const pastYearsSet = new Set();
-appState.words.forEach((w) => {
-const y = Number(w.year);
-if (y && y < currentYear) {
-pastYearsSet.add(y);
-}
-});
-
-const pastYearsList = Array.from(pastYearsSet).sort((a, b) => b - a);
-
-pastYearsList.forEach((pastYear) => {
-const pastYearWords = appState.words.filter((w) => Number(w.year) === pastYear);
-const isExpanded = Boolean(appState.expandedYears[pastYear]);
-
-const yearBlock = document.createElement('div');
-yearBlock.className = 'wc-year-block';
-
-const yearBar = document.createElement('div');
-yearBar.className = 'wc-year-bar';
-
-const yearLabelWrap = document.createElement('div');
-yearLabelWrap.className = 'wc-year-label-wrap';
-
-const yearTitle = document.createElement('span');
-yearTitle.className = 'wc-year-bar-title';
-yearTitle.textContent = `${pastYear}년`;
-
-const yearCount = document.createElement('span');
-yearCount.className = 'wc-year-bar-count';
-yearCount.textContent = `${pastYearWords.length}개의 단어`;
-
-yearLabelWrap.appendChild(yearTitle);
-yearLabelWrap.appendChild(yearCount);
-
-const triangleBtn = document.createElement('button');
-triangleBtn.type = 'button';
-triangleBtn.className = 'tactile-btn wc-triangle-btn';
-triangleBtn.setAttribute('aria-label', `${pastYear}년 펼치기 및 접기`);
-
-const triangleSpan = document.createElement('span');
-triangleSpan.className = `triangle-icon ${isExpanded ? 'expanded' : ''}`;
-triangleSpan.textContent = '▼';
-triangleBtn.appendChild(triangleSpan);
-
-yearBar.appendChild(yearLabelWrap);
-yearBar.appendChild(triangleBtn);
-yearBlock.appendChild(yearBar);
-
-if (isExpanded) {
-const pastMonthsContainer = document.createElement('div');
-pastMonthsContainer.style.paddingLeft = '2px';
-const pastYearLayout = createMonthlyLayoutsForYear(pastYear, pastYearWords);
-pastMonthsContainer.appendChild(pastYearLayout);
-yearBlock.appendChild(pastMonthsContainer);
-}
-
-bindTactileButton(triangleBtn, () => {
-appState.expandedYears[pastYear] = !appState.expandedYears[pastYear];
-renderPage2Archive();
-});
-
-pastYearsSectionEl.appendChild(yearBlock);
 });
 }
 
-const backToPage2Btn = document.getElementById('back-to-page2-btn');
-const saveStoryBtn = document.getElementById('save-story-btn');
-const saveStoryLabel = document.getElementById('save-story-label');
-const deleteWordBtn = document.getElementById('delete-word-btn');
-const page3WordDateEl = document.getElementById('page3-word-date');
-const page3WordTitleEl = document.getElementById('page3-word-title');
-const storyTextareaEl = document.getElementById('story-textarea');
-const storyStatusMsgEl = document.getElementById('story-status-msg');
-const storyCharCountEl = document.getElementById('story-char-count');
+exDayDetailEl.innerHTML = '';
 
-const deleteModalEl = document.getElementById('delete-modal');
-const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
-const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+const header = document.createElement('div');
+header.className = 'ex-day-detail-header';
 
-function updateCharCount(text) {
-storyCharCountEl.textContent = `${(text || '').length}자`;
-}
+const dateSpan = document.createElement('span');
+dateSpan.textContent = `${y}년 ${m}월 ${d}일`;
 
-function openPage3ForWord(wordId) {
-const targetWord = appState.words.find((w) => w.id === wordId);
-if (!targetWord) return;
+const totalSpan = document.createElement('span');
+totalSpan.style.color = 'var(--primary-color)';
+totalSpan.textContent = totalHalfUnits > 0 ? `총 ${exFormatScoreNum(totalHalfUnits)}개 완료` : '기록 없음';
 
-appState.activeWordId = wordId;
-page3WordDateEl.textContent = `${targetWord.year}년 ${targetWord.month}월 ${targetWord.day}일 수집`;
-page3WordTitleEl.textContent = targetWord.word;
-storyTextareaEl.value = targetWord.story || '';
-storyStatusMsgEl.textContent = '글을 적으면 자동으로 기록됩니다';
-saveStoryLabel.textContent = '저장';
-updateCharCount(storyTextareaEl.value);
+header.appendChild(dateSpan);
+header.appendChild(totalSpan);
+exDayDetailEl.appendChild(header);
 
-showPage(3);
-}
-
-function syncActiveWordPage3() {
-if (!appState.activeWordId || !page3El || !page3El.classList.contains('active-page')) return;
-const targetWord = appState.words.find((w) => w.id === appState.activeWordId);
-if (!targetWord) {
-appState.activeWordId = null;
-if (deleteModalEl) deleteModalEl.style.display = 'none';
-if (storyTextareaEl && document.activeElement === storyTextareaEl) storyTextareaEl.blur();
-renderPage2Archive();
-showPage(2);
+if (activeEntries.length === 0) {
+const empty = document.createElement('div');
+empty.className = 'empty-msg';
+empty.style.padding = '8px 0 4px 0';
+empty.textContent = '이 날 기록된 운동이 없습니다.';
+exDayDetailEl.appendChild(empty);
 return;
 }
-page3WordDateEl.textContent = `${targetWord.year}년 ${targetWord.month}월 ${targetWord.day}일 수집`;
-page3WordTitleEl.textContent = targetWord.word;
+
+const list = document.createElement('div');
+list.className = 'ex-day-detail-list';
+
+activeEntries.forEach((ent) => {
+const row = document.createElement('div');
+row.className = 'ex-detail-row';
+
+const left = document.createElement('div');
+left.className = 'ex-detail-left';
+const nameEl = document.createElement('span');
+nameEl.className = 'ex-detail-name';
+nameEl.textContent = ent.name;
+left.appendChild(nameEl);
+
+const right = document.createElement('div');
+right.className = 'ex-detail-right';
+
+const miniWrap = document.createElement('div');
+miniWrap.className = 'ex-mini-circles';
+ent.circles.forEach((v) => {
+const dot = document.createElement('span');
+dot.className = 'ex-mini-circle' + (v === 1 ? ' state-half' : (v === 2 ? ' state-full' : ''));
+dot.style.setProperty('--ex-c', ent.color);
+miniWrap.appendChild(dot);
+});
+
+const scoreEl = document.createElement('span');
+scoreEl.className = 'ex-detail-score';
+scoreEl.textContent = `${exFormatScoreNum(ent.halfSum)}/${ent.totalCount}`;
+
+right.appendChild(miniWrap);
+right.appendChild(scoreEl);
+row.appendChild(left);
+row.appendChild(right);
+list.appendChild(row);
+});
+
+exDayDetailEl.appendChild(list);
 }
 
-storyTextareaEl.addEventListener('input', () => {
+function exOpenDayColorModal(dateStr) {
+if (!exDayColorModalEl) return;
+const log = exState.logs[dateStr];
+if (!log) return;
+
+exState.colorModalDateStr = dateStr;
+const [y, m, d] = dateStr.split('-').map(Number);
+if (exDayColorTitleEl) exDayColorTitleEl.textContent = `${y}년 ${m}월 ${d}일 색상 변경`;
+
+const curColor = normalizeHexColor(log.color) || EX_CAL_RANDOM_PALETTE[0];
+if (exDayColorPickerEl) exDayColorPickerEl.value = curColor;
+if (exDayColorHexEl) exDayColorHexEl.value = curColor;
+
+if (exDayColorSwatchesEl) {
+exDayColorSwatchesEl.innerHTML = '';
+EX_CAL_RANDOM_PALETTE.forEach((hex) => {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'ex-swatch-btn' + (hex.toUpperCase() === curColor.toUpperCase() ? ' selected' : '');
+btn.style.backgroundColor = hex;
+btn.setAttribute('aria-label', hex);
+btn.addEventListener('click', () => {
+exApplyDayColor(dateStr, hex);
+});
+exDayColorSwatchesEl.appendChild(btn);
+});
+}
+
+exDayColorModalEl.style.display = 'flex';
+}
+
+window.exCloseDayColorModal = function() {
+exState.colorModalDateStr = null;
+if (exDayColorModalEl) exDayColorModalEl.style.display = 'none';
+};
+
+function exApplyDayColor(dateStr, hexColor) {
 if (isApplyingRemoteSync || isWipingInProgress) return;
-const currentText = storyTextareaEl.value;
-updateCharCount(currentText);
+const valid = normalizeHexColor(hexColor);
+if (!valid) return;
+const log = exState.logs[dateStr];
+if (!log) return;
 
-const targetWord = appState.words.find((w) => w.id === appState.activeWordId);
-if (targetWord) {
-const prevStory = targetWord.story || '';
-if (prevStory.length - currentText.length >= 15) {
-saveSnapshotToVault(`'${targetWord.word}' 이야기 본문 삭제 전 백업`);
+log.color = valid;
+log.colorCustom = true;
+if (exState.settings.calColorMode === 'mono') {
+exState.settings.calColorMode = 'random';
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
 }
-targetWord.story = currentText;
-const sKey = `word_story:${targetWord.id}`;
-explicitDeleteFlags[sKey] = (currentText.trim() === '');
-markUpdatedAndSync(sKey, currentText, { isEdit: true, explicitEmpty: currentText.trim() === '' });
+markUpdatedAndSync(`ex_log:${dateStr}`, exNormalizeLog(dateStr, log), { isEdit: true, explicitEmpty: false });
 saveData();
-storyStatusMsgEl.textContent = '이야기가 자동 저장되었습니다';
-saveStoryLabel.textContent = '저장';
+exCloseDayColorModal();
+exRenderCalendar();
 }
-});
 
-bindTactileButton(saveStoryBtn, () => {
+function exRenderSettingsPage() {
+const isMono = exState.settings && exState.settings.calColorMode === 'mono';
+if (exModeRandomBtn) exModeRandomBtn.classList.toggle('active', !isMono);
+if (exModeMonoBtn) exModeMonoBtn.classList.toggle('active', isMono);
+
+if (!exColorSettingsListEl) return;
+exEnsureActiveItemExists();
+const activeItems = exGetActiveItems();
+exColorSettingsListEl.innerHTML = '';
+
+activeItems.forEach((exItem, idx) => {
+const row = document.createElement('div');
+row.className = 'ex-color-setting-row';
+
+const picker = document.createElement('input');
+picker.type = 'color';
+picker.className = 'circle-color-picker';
+picker.value = normalizeHexColor(exItem.color) || EX_CIRCLE_COLORS[idx % EX_CIRCLE_COLORS.length];
+
+const nameSpan = document.createElement('span');
+nameSpan.className = 'ex-color-setting-name';
+nameSpan.textContent = (exItem.name || '').trim() || `운동 ${idx + 1}`;
+
+const hexInp = document.createElement('input');
+hexInp.type = 'text';
+hexInp.className = 'ex-color-hex-input';
+hexInp.maxLength = 7;
+hexInp.value = picker.value.toUpperCase();
+
+const commitColor = (hexVal, syncNow) => {
 if (isApplyingRemoteSync || isWipingInProgress) return;
-const targetWord = appState.words.find((w) => w.id === appState.activeWordId);
-if (targetWord) {
-const currentText = storyTextareaEl.value;
-targetWord.story = currentText;
-const sKey = `word_story:${targetWord.id}`;
-explicitDeleteFlags[sKey] = (currentText.trim() === '');
-markUpdatedAndSync(sKey, currentText, { isEdit: true, explicitEmpty: currentText.trim() === '' });
-saveData();
-storyStatusMsgEl.textContent = '방금 이야기를 저장했습니다';
-saveStoryLabel.textContent = '저장됨';
-setTimeout(() => {
-saveStoryLabel.textContent = '저장';
-}, 1200);
-}
-});
-
-bindTactileButton(backToPage2Btn, () => {
-const targetWord = appState.words.find((w) => w.id === appState.activeWordId);
-if (targetWord && !isApplyingRemoteSync && !isWipingInProgress) {
-const currentText = storyTextareaEl.value;
-if (targetWord.story !== currentText) {
-targetWord.story = currentText;
-const sKey = `word_story:${targetWord.id}`;
-explicitDeleteFlags[sKey] = (currentText.trim() === '');
-markUpdatedAndSync(sKey, currentText, { isEdit: true, explicitEmpty: currentText.trim() === '' });
+const valid = normalizeHexColor(hexVal);
+if (!valid) return;
+exItem.color = valid;
+picker.value = valid;
+if (document.activeElement !== hexInp) hexInp.value = valid;
+exSyncTodayLogEntryMeta(exItem);
+if (syncNow) {
+markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
 saveData();
 }
+};
+
+picker.addEventListener('input', (e) => {
+const hex = e.target.value.toUpperCase();
+hexInp.value = hex;
+commitColor(hex, false);
+});
+picker.addEventListener('change', (e) => {
+const hex = e.target.value.toUpperCase();
+hexInp.value = hex;
+commitColor(hex, true);
+});
+hexInp.addEventListener('input', (e) => {
+const valid = normalizeHexColor(e.target.value);
+if (valid) commitColor(valid, true);
+});
+hexInp.addEventListener('blur', () => {
+hexInp.value = normalizeHexColor(exItem.color) || '#513D86';
+});
+
+row.appendChild(picker);
+row.appendChild(nameSpan);
+row.appendChild(hexInp);
+exColorSettingsListEl.appendChild(row);
+});
 }
-storyTextareaEl.blur();
-renderPage2Archive();
-showPage(2);
+
+function exRefreshDateIfChanged() {
+const curDateStr = exGetTodayStr();
+if (curDateStr !== exLastKnownDateStr) {
+const prev = exLastKnownDateStr;
+exLastKnownDateStr = curDateStr;
+if (exState.selectedDateStr === prev) {
+exState.selectedDateStr = curDateStr;
+const now = new Date();
+exState.calYear = now.getFullYear();
+exState.calMonth = now.getMonth();
+}
+if (exPage1El && exPage1El.classList.contains('active-page')) exRenderPage1();
+if (exPage2El && exPage2El.classList.contains('active-page')) {
+exRenderCalendar();
+exRenderDayDetail();
+}
+}
+}
+
+async function exLoadFromStorage() {
+try {
+const [idbItems, idbLogs, idbSettings] = await Promise.all([
+idbGet('study_ex_items'),
+idbGet('study_ex_logs'),
+idbGet('study_ex_settings')
+]);
+
+if (Array.isArray(idbItems) && idbItems.length > 0) {
+exState.items = idbItems.map((it, idx) => exNormalizeItem(it, idx)).filter(Boolean);
+} else {
+let fbItems = null;
+try { fbItems = localStorage.getItem('study_ex_items'); } catch (_) {}
+if (fbItems) {
+const parsed = JSON.parse(fbItems);
+if (Array.isArray(parsed) && parsed.length > 0) {
+exState.items = parsed.map((it, idx) => exNormalizeItem(it, idx)).filter(Boolean);
+}
+}
+}
+
+if (idbLogs && typeof idbLogs === 'object') {
+const cleanLogs = {};
+Object.keys(idbLogs).forEach((d) => {
+const norm = exNormalizeLog(d, idbLogs[d]);
+if (norm) cleanLogs[d] = norm;
 });
-
-bindTactileButton(deleteWordBtn, () => {
-deleteModalEl.style.display = 'flex';
+exState.logs = cleanLogs;
+} else {
+let fbLogs = null;
+try { fbLogs = localStorage.getItem('study_ex_logs'); } catch (_) {}
+if (fbLogs) {
+const parsedLogs = JSON.parse(fbLogs);
+if (parsedLogs && typeof parsedLogs === 'object') {
+const cleanLogs = {};
+Object.keys(parsedLogs).forEach((d) => {
+const norm = exNormalizeLog(d, parsedLogs[d]);
+if (norm) cleanLogs[d] = norm;
 });
+exState.logs = cleanLogs;
+}
+}
+}
 
-bindTactileButton(cancelDeleteBtn, () => {
-deleteModalEl.style.display = 'none';
+if (idbSettings && typeof idbSettings === 'object') {
+exState.settings.calColorMode = idbSettings.calColorMode === 'mono' ? 'mono' : 'random';
+} else {
+let fbSet = null;
+try { fbSet = localStorage.getItem('study_ex_settings'); } catch (_) {}
+if (fbSet) {
+const parsedSet = JSON.parse(fbSet);
+if (parsedSet && typeof parsedSet === 'object') {
+exState.settings.calColorMode = parsedSet.calColorMode === 'mono' ? 'mono' : 'random';
+}
+}
+}
+} catch (_) {}
+
+exEnsureActiveItemExists();
+}
+
+function exOnSectionOpen() {
+exShowPage(1);
+}
+
+function exOnSectionClose() {
+exCloseDayColorModal();
+if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ex-title-input')) {
+document.activeElement.blur();
+}
+exShowPage(1);
+}
+
+function exInit() {
+exState.selectedDateStr = exGetTodayStr();
+exLastKnownDateStr = exState.selectedDateStr;
+
+if (!exInitialized) {
+exInitialized = true;
+
+const addRowBtn = document.getElementById('ex-add-row-btn');
+const goCalBtn = document.getElementById('ex-go-calendar-btn');
+const goSetBtn = document.getElementById('ex-go-settings-btn');
+const backCalBtn = document.getElementById('ex-back-from-cal-btn');
+const backSetBtn = document.getElementById('ex-back-from-settings-btn');
+const calPrevBtn = document.getElementById('ex-cal-prev-btn');
+const calNextBtn = document.getElementById('ex-cal-next-btn');
+const applyDayColorBtn = document.getElementById('ex-day-color-apply-btn');
+const randomDayColorBtn = document.getElementById('ex-day-color-random-btn');
+
+if (addRowBtn) addRowBtn.addEventListener('click', exAddExerciseRow);
+if (goCalBtn) goCalBtn.addEventListener('click', () => exShowPage(2));
+if (goSetBtn) goSetBtn.addEventListener('click', () => exShowPage(3));
+if (backCalBtn) bindTactileButton(backCalBtn, () => exShowPage(1));
+if (backSetBtn) bindTactileButton(backSetBtn, () => exShowPage(1));
+
+if (calPrevBtn) {
+calPrevBtn.addEventListener('click', () => {
+exState.calMonth--;
+if (exState.calMonth < 0) { exState.calMonth = 11; exState.calYear--; }
+exRenderCalendar();
 });
+}
+if (calNextBtn) {
+calNextBtn.addEventListener('click', () => {
+exState.calMonth++;
+if (exState.calMonth > 11) { exState.calMonth = 0; exState.calYear++; }
+exRenderCalendar();
+});
+}
 
-bindTactileButton(confirmDeleteBtn, () => {
-if (appState.activeWordId && !isApplyingRemoteSync && !isWipingInProgress) {
-const targetId = appState.activeWordId;
-const targetWord = appState.words.find((w) => w.id === targetId);
-saveSnapshotToVault(`'${targetWord ? targetWord.word : '단어'}' 삭제 전 자동 백업`);
-
-appState.words = appState.words.filter((w) => w.id !== targetId);
-appState.activeWordId = null;
-
-const wKey = `word:${targetId}`;
-const sKey = `word_story:${targetId}`;
-explicitDeleteFlags[wKey] = true;
-explicitDeleteFlags[sKey] = true;
-
-markUpdatedAndSync(wKey, { id: targetId, deleted: true }, { isEdit: true, explicitEmpty: true });
-markUpdatedAndSync(sKey, '', { isEdit: true, explicitEmpty: true });
+if (exModeRandomBtn) {
+exModeRandomBtn.addEventListener('click', () => {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+exState.settings.calColorMode = 'random';
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
 saveData();
-}
-deleteModalEl.style.display = 'none';
-renderPage2Archive();
-showPage(2);
+exRenderSettingsPage();
 });
+}
+if (exModeMonoBtn) {
+exModeMonoBtn.addEventListener('click', () => {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+exState.settings.calColorMode = 'mono';
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
+saveData();
+exRenderSettingsPage();
+});
+}
+
+if (exDayColorPickerEl) {
+exDayColorPickerEl.addEventListener('input', (e) => {
+if (exDayColorHexEl) exDayColorHexEl.value = e.target.value.toUpperCase();
+});
+}
+if (exDayColorHexEl) {
+exDayColorHexEl.addEventListener('input', (e) => {
+const valid = normalizeHexColor(e.target.value);
+if (valid && exDayColorPickerEl) exDayColorPickerEl.value = valid;
+});
+exDayColorHexEl.addEventListener('keydown', (e) => {
+if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !isComposingText) {
+e.preventDefault();
+if (exState.colorModalDateStr) exApplyDayColor(exState.colorModalDateStr, exDayColorHexEl.value);
+}
+});
+}
+if (applyDayColorBtn) {
+applyDayColorBtn.addEventListener('click', () => {
+if (!exState.colorModalDateStr) return;
+const val = (exDayColorHexEl && normalizeHexColor(exDayColorHexEl.value)) || (exDayColorPickerEl ? exDayColorPickerEl.value : '');
+exApplyDayColor(exState.colorModalDateStr, val);
+});
+}
+if (randomDayColorBtn) {
+randomDayColorBtn.addEventListener('click', () => {
+if (!exState.colorModalDateStr) return;
+const log = exState.logs[exState.colorModalDateStr];
+const nextRandom = exPickRandomDayColor(log ? log.color : '');
+exApplyDayColor(exState.colorModalDateStr, nextRandom);
+});
+}
+
+setInterval(exRefreshDateIfChanged, 30000);
+}
+
+exShowPage(1);
+}
 
 /********************************************************************
 * 가계부 (Expense Book) 상태, 도트 오리, 달력, 저장 및 동기화 연동
@@ -4127,10 +4779,8 @@ localStateStore = (savedStateStore && typeof savedStateStore === 'object') ? sav
 isBgCleared = savedBgCleared === true;
 isAirplaneMode = savedAirplane === true;
 
-await loadWordsFromStorage();
-appState.words = appState.words.filter(w => w && w.id && !explicitDeleteFlags[`word:${w.id}`]);
-setPage1ButtonMode('view');
-showPage(1);
+await exLoadFromStorage();
+exInit();
 await ebLoadFromStorage();
 ebInit();
 
@@ -4234,7 +4884,7 @@ renderTimetable();
 initTodayPlans();
 loadDiaryData();
 renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.getMonth());
-renderPage2Archive();
+exRenderPage1();
 updateCountdown();
 
 const timetableWrapper = document.querySelector('.timetable-wrapper');
@@ -4294,7 +4944,9 @@ if (saveDataTimer) { clearTimeout(saveDataTimer); saveDataTimer = null; }
 if (saveDataMaxWaitTimer) { clearTimeout(saveDataMaxWaitTimer); saveDataMaxWaitTimer = null; }
 hasPendingSaveData = false;
 
-try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.words)); } catch (_) {}
+try { localStorage.setItem('study_ex_items', JSON.stringify(exState.items)); } catch (_) {}
+try { localStorage.setItem('study_ex_logs', JSON.stringify(exState.logs)); } catch (_) {}
+try { localStorage.setItem('study_ex_settings', JSON.stringify(exState.settings)); } catch (_) {}
 try { localStorage.setItem('exp_v1_expenses', JSON.stringify(ebState.expenses)); } catch (_) {}
 try { localStorage.setItem('exp_v1_weekly_budget', JSON.stringify(ebState.weeklyBudget)); } catch (_) {}
 try { localStorage.setItem('study_today_plan_strikes', JSON.stringify(todayPlanStrikes)); } catch (_) {}
@@ -4307,7 +4959,9 @@ study_diaries: diaries,
 study_today_plans_single: todayPlans,
 study_today_plan_strikes: todayPlanStrikes,
 sw_target_time: swTargetTimeInput ? swTargetTimeInput.value : '',
-study_word_collector: appState.words,
+study_ex_items: exState.items,
+study_ex_logs: exState.logs,
+study_ex_settings: exState.settings,
 study_expenses: ebState.expenses,
 study_weekly_budget: ebState.weeklyBudget,
 study_crdt_timestamps: fieldTimestamps,
@@ -4339,9 +4993,9 @@ function hasMeaningfulData() {
 const hasDiary = Object.values(diaries || {}).some(d => (d.body && d.body.trim()) || (d.fields && d.fields.some(f => f && f.trim())));
 const hasPlan = (todayPlans || []).some(p => p && p.trim());
 const hasTT = Object.values(timetableData || {}).some(dayObj => dayObj && Object.values(dayObj).some(v => v !== null && v !== undefined));
-const hasWords = (appState.words || []).length > 0;
+const hasExercise = (exState.items || []).some(it => it && !it.deleted && ((it.name && it.name.trim()) || it.count !== 5)) || Object.keys(exState.logs || {}).some(d => exHasExercisedOnDate(d));
 const hasExpenses = (ebState.expenses || []).length > 0 || ebState.weeklyBudget !== null;
-return hasDiary || hasPlan || hasTT || hasWords || hasExpenses;
+return hasDiary || hasPlan || hasTT || hasExercise || hasExpenses;
 }
 
 function getStudySnapshotDataObject() {
@@ -4353,7 +5007,9 @@ timetableData: JSON.parse(JSON.stringify(timetableData || {})),
 subjects: JSON.parse(JSON.stringify(subjects || [])),
 recentColors: JSON.parse(JSON.stringify(recentColors || [])),
 swTargetTime: swTargetTimeInput ? swTargetTimeInput.value : '',
-words: JSON.parse(JSON.stringify(appState.words || [])),
+exItems: JSON.parse(JSON.stringify(exState.items || [])),
+exLogs: JSON.parse(JSON.stringify(exState.logs || {})),
+exSettings: JSON.parse(JSON.stringify(exState.settings || { calColorMode: 'random' })),
 expenses: JSON.parse(JSON.stringify(ebState.expenses || [])),
 weeklyBudget: ebState.weeklyBudget
 };
@@ -4371,7 +5027,9 @@ const isSameContent =
 JSON.stringify(prev.diaries) === JSON.stringify(statePayload.diaries) &&
 JSON.stringify(prev.todayPlans) === JSON.stringify(statePayload.todayPlans) &&
 JSON.stringify(prev.todayPlanStrikes || []) === JSON.stringify(statePayload.todayPlanStrikes) &&
-JSON.stringify(prev.words) === JSON.stringify(statePayload.words) &&
+JSON.stringify(prev.exItems || []) === JSON.stringify(statePayload.exItems) &&
+JSON.stringify(prev.exLogs || {}) === JSON.stringify(statePayload.exLogs) &&
+JSON.stringify(prev.exSettings || {}) === JSON.stringify(statePayload.exSettings) &&
 JSON.stringify(prev.timetableData) === JSON.stringify(statePayload.timetableData) &&
 JSON.stringify(prev.expenses || []) === JSON.stringify(statePayload.expenses || []) &&
 (prev.weeklyBudget ?? null) === (statePayload.weeklyBudget ?? null);
@@ -4387,13 +5045,17 @@ const diaryCount = Object.keys(statePayload.diaries).filter(k => {
 const e = statePayload.diaries[k];
 return (e.body && e.body.trim() !== '') || (e.fields && e.fields.some(f => f && f.trim() !== ''));
 }).length;
+const exDaysCount = Object.keys(statePayload.exLogs || {}).filter(d => {
+const lg = statePayload.exLogs[d];
+return lg && lg.items && Object.values(lg.items).some(it => Array.isArray(it.circles) && it.circles.some(v => Number(v) > 0));
+}).length;
 const nonEmptyPlans = statePayload.todayPlans.filter(p => p && p.trim() !== '').join(', ');
 
 snapshotVault.unshift({
 id: 'snap_' + now + '_' + Math.random().toString(36).slice(2, 6),
 timestamp: now,
 reason: reason || '자동 백업',
-summary: `일기 ${diaryCount}일치 · 단어 ${statePayload.words.length}개 · 계획: ${nonEmptyPlans ? nonEmptyPlans.slice(0, 20) : '없음'}`,
+summary: `일기 ${diaryCount}일치 · 운동 ${exDaysCount}일 · 계획: ${nonEmptyPlans ? nonEmptyPlans.slice(0, 20) : '없음'}`,
 data: statePayload
 });
 
@@ -4453,7 +5115,8 @@ return `
 let isRestoringFromVault = false;
 
 function applyStudySnapshotLocally(d, restoreTs, skipVectorBump = false) {
-const prevWordIds = new Set((appState.words || []).map(w => w && w.id).filter(Boolean));
+const prevExItemIds = new Set((exState.items || []).map(it => it && it.id).filter(Boolean));
+const prevExLogDates = new Set(Object.keys(exState.logs || {}));
 const prevExpIds = new Set((ebState.expenses || []).map(e => e && e.id).filter(Boolean));
 const prevTTKeys = new Set();
 Object.keys(timetableData || {}).forEach(dateStr => {
@@ -4486,7 +5149,22 @@ if (d.swTargetTime !== undefined && swTargetTimeInput) {
 swTargetTimeInput.value = typeof d.swTargetTime === 'string' ? d.swTargetTime : '';
 updateCountdown();
 }
-if (Array.isArray(d.words)) appState.words = JSON.parse(JSON.stringify(d.words));
+if (Array.isArray(d.exItems)) {
+exState.items = JSON.parse(JSON.stringify(d.exItems)).map((it, idx) => exNormalizeItem(it, idx)).filter(Boolean);
+}
+if (d.exLogs && typeof d.exLogs === 'object') {
+const nextLogs = {};
+Object.keys(d.exLogs).forEach((dt) => {
+const norm = exNormalizeLog(dt, d.exLogs[dt]);
+if (norm) nextLogs[dt] = norm;
+});
+exState.logs = nextLogs;
+}
+if (d.exSettings && typeof d.exSettings === 'object') {
+exState.settings.calColorMode = d.exSettings.calColorMode === 'mono' ? 'mono' : 'random';
+}
+exEnsureActiveItemExists();
+
 if (Array.isArray(d.expenses)) {
 ebState.expenses = JSON.parse(JSON.stringify(d.expenses)).map(ebNormalizeExpenseItem).filter(Boolean);
 }
@@ -4494,17 +5172,25 @@ if (d.weeklyBudget !== undefined) {
 ebState.weeklyBudget = (typeof d.weeklyBudget === 'number' && d.weeklyBudget > 0) ? d.weeklyBudget : null;
 }
 
-const nextWordIds = new Set((appState.words || []).map(w => w && w.id).filter(Boolean));
-prevWordIds.forEach(id => {
-if (!nextWordIds.has(id)) {
-explicitDeleteFlags[`word:${id}`] = true;
-explicitDeleteFlags[`word_story:${id}`] = true;
+const nextExItemIds = new Set((exState.items || []).map(it => it && it.id).filter(Boolean));
+prevExItemIds.forEach(id => {
+if (!nextExItemIds.has(id)) {
+explicitDeleteFlags[`ex_item:${id}`] = true;
 }
 });
-(appState.words || []).forEach(w => {
-if (!w || !w.id) return;
-explicitDeleteFlags[`word:${w.id}`] = false;
-explicitDeleteFlags[`word_story:${w.id}`] = (!w.story || w.story.trim() === '');
+(exState.items || []).forEach(it => {
+if (!it || !it.id) return;
+explicitDeleteFlags[`ex_item:${it.id}`] = Boolean(it.deleted);
+});
+
+const nextExLogDates = new Set(Object.keys(exState.logs || {}));
+prevExLogDates.forEach(dt => {
+if (!nextExLogDates.has(dt)) {
+explicitDeleteFlags[`ex_log:${dt}`] = true;
+}
+});
+nextExLogDates.forEach(dt => {
+explicitDeleteFlags[`ex_log:${dt}`] = false;
 });
 
 const nextExpIds = new Set((ebState.expenses || []).map(e => e && e.id).filter(Boolean));
@@ -4545,8 +5231,14 @@ renderTimetable();
 initTodayPlans();
 loadDiaryData(true);
 renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.getMonth());
-renderPage2Archive();
-syncActiveWordPage3();
+exRenderPage1();
+if (exPage2El && exPage2El.classList.contains('active-page')) {
+exRenderCalendar();
+exRenderDayDetail();
+}
+if (exPage3El && exPage3El.classList.contains('active-page')) {
+exRenderSettingsPage();
+}
 ebRenderPage2();
 }
 
@@ -4616,22 +5308,8 @@ if (sectionId === 'timetable-section') {
 closeBubble(false);
 setMobileTimetableDrawMode(false);
 }
-if (sectionId === 'word-collector-section') {
-if (page3El && page3El.classList.contains('active-page') && appState.activeWordId && !isApplyingRemoteSync && !isWipingInProgress) {
-const targetWord = appState.words.find((w) => w.id === appState.activeWordId);
-if (targetWord && storyTextareaEl && targetWord.story !== storyTextareaEl.value) {
-targetWord.story = storyTextareaEl.value;
-const sKey = `word_story:${targetWord.id}`;
-explicitDeleteFlags[sKey] = (targetWord.story.trim() === '');
-markUpdatedAndSync(sKey, targetWord.story, { isEdit: true, explicitEmpty: targetWord.story.trim() === '' });
-saveData();
-}
-}
-if (deleteModalEl) deleteModalEl.style.display = 'none';
-if (wordInputEl) wordInputEl.blur();
-if (storyTextareaEl) storyTextareaEl.blur();
-setPage1ButtonMode('view');
-showPage(1);
+if (sectionId === 'exercise-section') {
+exOnSectionClose();
 }
 if (sectionId === 'expense-book-section') {
 ebOnSectionClose();
@@ -4663,9 +5341,8 @@ loadDiaryData();
 renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.getMonth());
 goToDiaryIntro();
 }
-if (sectionId === 'word-collector-section') {
-setPage1ButtonMode('view');
-showPage(1);
+if (sectionId === 'exercise-section') {
+exOnSectionOpen();
 }
 if (sectionId === 'expense-book-section') {
 ebOnSectionOpen();
@@ -7409,7 +8086,9 @@ study_today_plans_single: todayPlans,
 study_today_plan_strikes: todayPlanStrikes,
 sw_target_time: swTargetTimeInput.value,
 study_diaries: diaries,
-study_word_collector: appState.words,
+study_ex_items: exState.items,
+study_ex_logs: exState.logs,
+study_ex_settings: exState.settings,
 study_expenses: ebState.expenses,
 study_weekly_budget: ebState.weeklyBudget
 };
@@ -7443,7 +8122,8 @@ if (!importedData || typeof importedData !== 'object') throw new Error('Invalid 
 const hasRecognizedField = [
 'study_subjects', 'study_timetable', 'study_recent_colors_v2',
 'study_today_plans_single', 'sw_target_time', 'study_diaries',
-'study_word_collector', 'study_expenses', 'study_weekly_budget'
+'study_ex_items', 'study_ex_logs', 'study_ex_settings',
+'study_expenses', 'study_weekly_budget'
 ].some(k => Object.prototype.hasOwnProperty.call(importedData, k));
 if (!hasRecognizedField) throw new Error('Unrecognized backup');
 
@@ -7457,7 +8137,9 @@ if (importedData.sw_target_time !== undefined) snapToApply.swTargetTime = String
 if (Array.isArray(importedData.study_today_plans_single)) snapToApply.todayPlans = importedData.study_today_plans_single;
 if (Array.isArray(importedData.study_today_plan_strikes)) snapToApply.todayPlanStrikes = importedData.study_today_plan_strikes;
 if (importedData.study_diaries && typeof importedData.study_diaries === 'object') snapToApply.diaries = importedData.study_diaries;
-if (Array.isArray(importedData.study_word_collector)) snapToApply.words = importedData.study_word_collector;
+if (Array.isArray(importedData.study_ex_items)) snapToApply.exItems = importedData.study_ex_items;
+if (importedData.study_ex_logs && typeof importedData.study_ex_logs === 'object') snapToApply.exLogs = importedData.study_ex_logs;
+if (importedData.study_ex_settings && typeof importedData.study_ex_settings === 'object') snapToApply.exSettings = importedData.study_ex_settings;
 if (Array.isArray(importedData.study_expenses)) snapToApply.expenses = importedData.study_expenses;
 if (importedData.study_weekly_budget !== undefined) snapToApply.weeklyBudget = importedData.study_weekly_budget;
 
@@ -7863,9 +8545,6 @@ return act.id === 'diary-body-text' || act.id === 'fullscreen-diary-text';
 if (fieldPart.startsWith('f')) {
 return act.id === `diary-${fieldPart}`;
 }
-}
-if (key.startsWith('word_story:')) {
-return appState.activeWordId === key.slice(11) && act === storyTextareaEl;
 }
 return false;
 }
@@ -8400,7 +9079,7 @@ return null;
 * 로컬 데이터 <-> 동기화 엔트리 변환 및 브릿지 함수
 ********************************************************************/
 function isLongTextKey(key) {
-return typeof key === 'string' && (key.endsWith('_body') || key.startsWith('word_story:'));
+return typeof key === 'string' && key.endsWith('_body');
 }
 
 function makeSyncPacketEntry(key, val, ts, isEdit, explicitEmpty, baseVal, vcOverride) {
@@ -8555,24 +9234,54 @@ localStateStore[bk] = makeSyncPacketEntry(bk, bVal, ts, true, Boolean(explicitDe
 }
 });
 
-// 5. 단어 수집(Words & Stories · 초기 예시 단어는 낮은 우선순위 ts=1 부여)
-const liveWordIds = new Set();
-(appState.words || []).forEach(w => {
-if (!w || !w.id) return;
-liveWordIds.add(w.id);
-const wk = `word:${w.id}`;
-const sk = `word_story:${w.id}`;
-const isUntouchedSeed = String(w.id).startsWith('seed-') && !forceTimestampUpdate && !fieldTimestamps[wk] && isEmptyVC(fieldVectors[wk]);
+// 5. 운동(Exercise Items, Logs, Settings)
+const liveExItemIds = new Set();
+(exState.items || []).forEach((it, idx) => {
+if (!it || !it.id) return;
+liveExItemIds.add(it.id);
+const ek = `ex_item:${it.id}`;
+const norm = exNormalizeItem(it, idx);
+if (!norm) return;
+const isUntouchedDefaultEx = (
+norm.id === 'ex_default_1' &&
+!norm.name &&
+norm.count === 5 &&
+norm.color === '#513D86' &&
+!norm.deleted &&
+!forceTimestampUpdate &&
+!fieldTimestamps[ek] &&
+isEmptyVC(fieldVectors[ek])
+);
 if (forceTimestampUpdate) {
-syncBaseValues[sk] = w.story || '';
-explicitDeleteFlags[wk] = false;
-explicitDeleteFlags[sk] = (!(w.story || '').trim());
+explicitDeleteFlags[ek] = Boolean(norm.deleted);
 }
-const wTs = prepKey(wk, isUntouchedSeed ? 1 : 2);
-const sTs = prepKey(sk, isUntouchedSeed ? 1 : (w.story ? 2 : 1));
-localStateStore[wk] = makeSyncPacketEntry(wk, buildWordMetaPayload(w), wTs, !isUntouchedSeed, false, null);
-localStateStore[sk] = makeSyncPacketEntry(sk, w.story || '', sTs, (!isUntouchedSeed && Boolean(w.story)) || !isEmptyVC(fieldVectors[sk]), Boolean(explicitDeleteFlags[sk]), syncBaseValues[sk] ?? (w.story || ''));
+const ts = prepKey(ek, isUntouchedDefaultEx ? 1 : 2);
+localStateStore[ek] = makeSyncPacketEntry(ek, norm, ts, !isUntouchedDefaultEx, Boolean(norm.deleted), null);
 });
+
+const liveExLogDates = new Set();
+Object.keys(exState.logs || {}).forEach(dateStr => {
+const normLog = exNormalizeLog(dateStr, exState.logs[dateStr]);
+if (!normLog) return;
+liveExLogDates.add(dateStr);
+const lk = `ex_log:${dateStr}`;
+if (forceTimestampUpdate) explicitDeleteFlags[lk] = false;
+const ts = prepKey(lk, 2);
+localStateStore[lk] = makeSyncPacketEntry(lk, normLog, ts, true, false, null);
+});
+
+const exSetKey = 'meta:ex_settings';
+if (forceTimestampUpdate || (exState.settings && exState.settings.calColorMode !== 'random') || fieldTimestamps[exSetKey] || !isEmptyVC(fieldVectors[exSetKey])) {
+const ts = prepKey(exSetKey, 2);
+localStateStore[exSetKey] = makeSyncPacketEntry(
+exSetKey,
+{ calColorMode: (exState.settings && exState.settings.calColorMode === 'mono') ? 'mono' : 'random' },
+ts,
+true,
+false,
+null
+);
+}
 
 // 6. 목표 시간 및 최근 색상 메타데이터
 if (swTargetTimeInput && (swTargetTimeInput.value || fieldTimestamps['meta:sw_target_time'])) {
@@ -8605,17 +9314,17 @@ localStateStore[bk] = makeSyncPacketEntry(bk, ebState.weeklyBudget, ts, true, eb
 // 8. 삭제된 항목(Tombstone) 보존 (재실행·복원 후 타 기기에서 부활 방지)
 Object.keys(explicitDeleteFlags || {}).forEach(k => {
 if (!explicitDeleteFlags[k]) return;
-if (k.startsWith('word:')) {
-const wid = k.slice(5);
-if (!liveWordIds.has(wid)) {
+if (k.startsWith('ex_item:')) {
+const exId = k.slice(8);
+if (!liveExItemIds.has(exId)) {
 const ts = prepKey(k, 2);
-localStateStore[k] = makeSyncPacketEntry(k, { id: wid, deleted: true }, ts, true, true, null);
+localStateStore[k] = makeSyncPacketEntry(k, { id: exId, deleted: true }, ts, true, true, null);
 }
-} else if (k.startsWith('word_story:')) {
-const wid = k.slice(11);
-if (!liveWordIds.has(wid)) {
+} else if (k.startsWith('ex_log:')) {
+const dt = k.slice(7);
+if (!liveExLogDates.has(dt)) {
 const ts = prepKey(k, 2);
-localStateStore[k] = makeSyncPacketEntry(k, '', ts, true, true, '');
+localStateStore[k] = makeSyncPacketEntry(k, null, ts, true, true, null);
 }
 } else if (k.startsWith('exp:')) {
 const eid = k.slice(4);
@@ -8694,7 +9403,7 @@ let needRenderSubjects = false;
 let needRenderTimetable = false;
 let needRenderPlans = false;
 let needRenderDiary = false;
-let needRenderWords = false;
+let needRenderExercise = false;
 let needRenderColors = false;
 let needRenderExpenses = false;
 let anyDataChanged = false;
@@ -8702,7 +9411,7 @@ let anyMetaChanged = false;
 let anyDeferred = false;
 
 const sortedKeys = Object.keys(entriesMap).sort((a, b) => {
-const rank = (k) => (k.startsWith('word:') || k.startsWith('subj:') ? 0 : 1);
+const rank = (k) => (k.startsWith('ex_item:') || k.startsWith('subj:') ? 0 : 1);
 return rank(a) - rank(b);
 });
 
@@ -8722,8 +9431,8 @@ observeRemoteTimestamp(remTs);
 const locTs = Number(fieldTimestamps[key]) || 0;
 if (sameDevice && remTs <= locTs && compareVC(fieldVectors[key], remVC) !== -1) return;
 
-// 1. 텍스트 병합 대상 (할 일, 일기 항목/본문, 단어 이야기)
-if (key.startsWith('plan:') || key.startsWith('diary:') || key.startsWith('word_story:')) {
+// 1. 텍스트 병합 대상 (할 일, 일기 항목/본문)
+if (key.startsWith('plan:') || key.startsWith('diary:')) {
 let localStr = '';
 if (key.startsWith('plan:')) {
 const idx = parseInt(key.slice(5), 10) - 1;
@@ -8736,10 +9445,6 @@ ensureDiaryEntry(dateStr);
 if (fieldPart === 'body') localStr = diaries[dateStr].body || '';
 else if (fieldPart.startsWith('f')) localStr = diaries[dateStr].fields[parseInt(fieldPart.slice(1), 10)] || '';
 else if (fieldPart.startsWith('sf')) localStr = diaries[dateStr].syncedFields[parseInt(fieldPart.slice(2), 10)] || '';
-} else if (key.startsWith('word_story:')) {
-const wordId = key.slice(11);
-const wObj = appState.words.find(w => w.id === wordId);
-localStr = wObj ? (wObj.story || '') : '';
 }
 
 const remStr = typeof remVal === 'string' ? remVal : '';
@@ -8810,17 +9515,6 @@ applySyncedInputValue(document.getElementById(`diary-f${fIdx}`), mergedStr, fals
 diaries[dateStr].syncedFields[parseInt(fieldPart.slice(2), 10)] = mergedStr;
 }
 needRenderDiary = true;
-} else if (key.startsWith('word_story:')) {
-const wordId = key.slice(11);
-const wObj = appState.words.find(w => w.id === wordId);
-if (wObj) {
-wObj.story = mergedStr;
-if (appState.activeWordId === wordId && storyTextareaEl) {
-applySyncedInputValue(storyTextareaEl, mergedStr, false);
-updateCharCount(storyTextareaEl.value);
-}
-needRenderWords = true;
-}
 }
 }
 
@@ -8902,46 +9596,65 @@ anyDataChanged = true;
 }
 localStateStore[key] = makeSyncPacketEntry(key, safeSubj, fieldTimestamps[key], true, Boolean(safeSubj.deleted), null);
 }
-} else if (key.startsWith('word:')) {
-const wordId = key.slice(5);
+} else if (key.startsWith('ex_item:')) {
+const exId = key.slice(8);
 if (remExplicitEmpty || (remVal && remVal.deleted)) {
 explicitDeleteFlags[key] = true;
-explicitDeleteFlags[`word_story:${wordId}`] = true;
-delete pendingRemoteEntries[`word_story:${wordId}`];
-const beforeLen = appState.words.length;
-appState.words = appState.words.filter(w => w.id !== wordId);
-if (appState.words.length !== beforeLen || appState.activeWordId === wordId) {
-needRenderWords = true;
+const idx = exState.items.findIndex(it => it && it.id === exId);
+if (idx >= 0 && !exState.items[idx].deleted) {
+exState.items[idx].deleted = true;
+needRenderExercise = true;
 anyDataChanged = true;
 }
 } else if (remVal && typeof remVal === 'object' && remVal.id) {
 explicitDeleteFlags[key] = false;
-const existing = appState.words.find(w => w.id === remVal.id);
-if (existing) {
-if (existing.word !== remVal.word || existing.year !== remVal.year || existing.month !== remVal.month || existing.day !== remVal.day) {
-existing.word = remVal.word;
-existing.year = remVal.year;
-existing.month = remVal.month;
-existing.day = remVal.day;
-needRenderWords = true;
+const normItem = exNormalizeItem(remVal, exState.items.length);
+if (normItem) {
+const idx = exState.items.findIndex(it => it && it.id === normItem.id);
+if (idx >= 0) {
+if (JSON.stringify(exState.items[idx]) !== JSON.stringify(normItem)) {
+exState.items[idx] = normItem;
+needRenderExercise = true;
 anyDataChanged = true;
 }
 } else {
-const storyEntry = localStateStore[`word_story:${remVal.id}`];
-appState.words.push({
-id: remVal.id,
-word: remVal.word,
-story: storyEntry && typeof storyEntry.v === 'string' ? storyEntry.v : '',
-year: remVal.year,
-month: remVal.month,
-day: remVal.day,
-createdAt: remVal.createdAt || new Date().toISOString()
-});
-needRenderWords = true;
+exState.items.push(normItem);
+needRenderExercise = true;
+anyDataChanged = true;
+}
+exState.items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+}
+localStateStore[key] = makeSyncPacketEntry(key, remVal, fieldTimestamps[key], true, Boolean(remExplicitEmpty || (remVal && remVal.deleted)), null);
+} else if (key.startsWith('ex_log:')) {
+const dateStr = key.slice(7);
+if (remExplicitEmpty || !remVal) {
+explicitDeleteFlags[key] = true;
+if (exState.logs[dateStr]) {
+delete exState.logs[dateStr];
+needRenderExercise = true;
+anyDataChanged = true;
+}
+} else if (typeof remVal === 'object') {
+explicitDeleteFlags[key] = false;
+const normLog = exNormalizeLog(dateStr, remVal);
+if (normLog && JSON.stringify(exState.logs[dateStr]) !== JSON.stringify(normLog)) {
+exState.logs[dateStr] = normLog;
+needRenderExercise = true;
 anyDataChanged = true;
 }
 }
 localStateStore[key] = makeSyncPacketEntry(key, remVal, fieldTimestamps[key], true, remExplicitEmpty, null);
+} else if (key === 'meta:ex_settings') {
+if (remVal && typeof remVal === 'object') {
+const nextMode = remVal.calColorMode === 'mono' ? 'mono' : 'random';
+if (exState.settings.calColorMode !== nextMode) {
+exState.settings.calColorMode = nextMode;
+needRenderExercise = true;
+anyDataChanged = true;
+}
+}
+localStateStore[key] = makeSyncPacketEntry(key, { ...exState.settings }, fieldTimestamps[key], true, false, null);
 } else if (key === 'meta:sw_target_time') {
 if (typeof remVal === 'string' && swTargetTimeInput && swTargetTimeInput.value !== remVal) {
 swTargetTimeInput.value = remVal;
@@ -9005,9 +9718,16 @@ if (needRenderDiary) {
 loadDiaryData();
 renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.getMonth());
 }
-if (needRenderWords) {
-renderPage2Archive();
-syncActiveWordPage3();
+if (needRenderExercise) {
+exEnsureActiveItemExists();
+exRenderPage1();
+if (exPage2El && exPage2El.classList.contains('active-page')) {
+exRenderCalendar();
+exRenderDayDetail();
+}
+if (exPage3El && exPage3El.classList.contains('active-page')) {
+exRenderSettingsPage();
+}
 }
 if (needRenderExpenses) ebRenderPage2();
 }
@@ -9039,6 +9759,7 @@ flushPendingDeltaQueue();
 
 function resumeSyncOnForeground(force = false) {
 if (!isAppInitialized || isWipingInProgress) return;
+exRefreshDateIfChanged();
 ebRefreshDateIfChanged();
 checkWeeklyReset();
 updateCurrentTimeLine();
@@ -9089,7 +9810,7 @@ if (e.key !== 'Escape') return;
 if (fullscreenModal && fullscreenModal.style.display === 'flex') { closeFullscreenEditor(); return; }
 const printModal = document.getElementById('diary-print-modal');
 if (printModal && printModal.style.display === 'flex') { closeDiaryPrintModal(); return; }
-if (deleteModalEl && deleteModalEl.style.display === 'flex') { deleteModalEl.style.display = 'none'; return; }
+if (exDayColorModalEl && exDayColorModalEl.style.display === 'flex') { exCloseDayColorModal(); return; }
 const checkinModal = document.getElementById('sync-checkin-modal');
 if (checkinModal && checkinModal.style.display === 'flex') { closeCheckInModal(); return; }
 const vaultModal = document.getElementById('vault-modal');
@@ -9340,8 +10061,10 @@ todayPlanStrikes = [false, false, false, false, false, false];
 timetableData = {};
 subjects = getDefaultSubjects();
 recentColors = [{ hex: '#513D86', name: '메인 보라' }, { hex: '#A2886E', name: '브라운' }];
-appState.words = [];
-appState.activeWordId = null;
+exState.items = exGetDefaultItems();
+exState.logs = {};
+exState.settings = { calColorMode: 'random' };
+exCloseDayColorModal();
 ebState.expenses = [];
 ebState.weeklyBudget = null;
 if (swTargetTimeInput) { swTargetTimeInput.value = ''; updateCountdown(); }
@@ -9364,8 +10087,14 @@ renderTimetable();
 initTodayPlans();
 loadDiaryData(true);
 renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.getMonth());
-renderPage2Archive();
-syncActiveWordPage3();
+exRenderPage1();
+if (exPage2El && exPage2El.classList.contains('active-page')) {
+exRenderCalendar();
+exRenderDayDetail();
+}
+if (exPage3El && exPage3El.classList.contains('active-page')) {
+exRenderSettingsPage();
+}
 ebRenderPage2();
 } finally {
 if (!prevWiping) isWipingInProgress = false;
@@ -10136,4 +10865,3 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
-
