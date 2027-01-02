@@ -419,6 +419,149 @@ display: flex;
 opacity: 1;
 }
 
+/* PAGE 1 상단: 일주일 달력 + 주간 목표 */
+.ex-weekly-header-wrap {
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin-bottom: 14px;
+padding-bottom: 12px;
+border-bottom: 1px dashed var(--border-color);
+width: 100%;
+}
+.ex-weekly-cal-box {
+position: relative;
+width: 100%;
+border-radius: 10px;
+overflow: hidden;
+}
+.ex-weekly-cal-grid {
+display: grid;
+grid-template-columns: repeat(7, minmax(0, 1fr));
+gap: 4px;
+width: 100%;
+padding: 2px;
+transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.ex-weekly-cal-box.is-completed .ex-weekly-cal-grid {
+opacity: 0.24;
+filter: blur(0.8px);
+pointer-events: none;
+}
+.ex-weekly-cal-cell {
+background: var(--item-bg);
+border-radius: 8px;
+min-height: 46px;
+padding: 5px 2px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 2px;
+border: 2px solid transparent;
+user-select: none;
+transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.ex-weekly-cal-cell.is-today {
+border-color: var(--primary-color);
+box-shadow: 0 0 0 1px var(--primary-color);
+}
+.ex-weekly-cal-cell.is-completed-day.is-mono {
+background-color: #495057;
+color: #ffffff;
+}
+body.dark-mode .ex-weekly-cal-cell.is-completed-day.is-mono {
+background-color: #ced4da;
+color: #181818;
+}
+.ex-weekly-cal-dow {
+font-size: 0.7rem;
+font-weight: 700;
+color: var(--subtext-color);
+line-height: 1.1;
+}
+.ex-weekly-cal-dow.sun {
+color: #e03131;
+}
+body.dark-mode .ex-weekly-cal-dow.sun {
+color: #ff6b6b;
+}
+.ex-weekly-cal-cell.is-completed-day .ex-weekly-cal-dow,
+.ex-weekly-cal-cell.is-completed-day .ex-weekly-cal-dow.sun,
+body.dark-mode .ex-weekly-cal-cell.is-completed-day .ex-weekly-cal-dow.sun {
+color: inherit;
+opacity: 0.85;
+}
+.ex-weekly-cal-num {
+font-size: 0.84rem;
+font-weight: 700;
+color: var(--text-color);
+line-height: 1.15;
+font-variant-numeric: tabular-nums;
+}
+.ex-weekly-cal-cell.is-completed-day .ex-weekly-cal-num {
+color: inherit;
+}
+.ex-weekly-complete-overlay {
+position: absolute;
+inset: 0;
+display: none;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 8px 12px;
+z-index: 2;
+pointer-events: none;
+}
+.ex-weekly-cal-box.is-completed .ex-weekly-complete-overlay {
+display: flex;
+}
+.ex-weekly-complete-text {
+font-size: clamp(0.8rem, 3.6vw, 0.96rem);
+font-weight: 800;
+color: var(--primary-color);
+background: rgba(255, 255, 255, 0.78);
+padding: 6px 14px;
+border-radius: 999px;
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+letter-spacing: -0.01em;
+white-space: nowrap;
+}
+body.dark-mode .ex-weekly-complete-text {
+color: #d0bfff;
+background: rgba(30, 30, 30, 0.82);
+}
+.ex-goal-row {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+font-size: 0.88rem;
+font-weight: 600;
+color: var(--subtext-color);
+}
+#exercise-card .ex-goal-select {
+width: auto;
+min-width: 48px;
+height: 30px;
+padding: 2px 8px;
+font-size: 0.9rem;
+font-weight: 700;
+text-align: center;
+text-align-last: center;
+border: 1.5px solid var(--input-border);
+border-radius: 6px;
+background-color: var(--input-bg);
+color: var(--primary-color);
+cursor: pointer;
+-webkit-appearance: auto;
+appearance: auto;
+}
+#exercise-card .ex-goal-select:focus {
+outline: none;
+border-color: var(--primary-color);
+}
+
 /* PAGE 1: 운동 입력 목록 */
 .ex-rows-container {
 display: flex;
@@ -453,7 +596,7 @@ color: var(--text-color);
 outline: none;
 border-color: var(--primary-color);
 }
-.ex-circles-wrap {
+.ex-squares-wrap {
 flex: 1;
 min-width: 0;
 display: flex;
@@ -461,11 +604,11 @@ align-items: center;
 flex-wrap: wrap;
 gap: 6px;
 }
-#exercise-card .ex-circle-btn {
+#exercise-card .ex-square-btn {
 width: 24px;
 height: 24px;
 padding: 0;
-border-radius: 50%;
+border-radius: 4px;
 border: 2px solid var(--ex-c, var(--primary-color));
 background-color: transparent;
 cursor: pointer;
@@ -478,24 +621,20 @@ user-select: none;
 -webkit-user-select: none;
 -webkit-touch-callout: none;
 }
-#exercise-card .ex-circle-btn:active {
+#exercise-card .ex-square-btn:active {
 transform: scale(0.9);
 }
-#exercise-card .ex-circle-btn.state-half {
-background: linear-gradient(90deg, var(--ex-c, var(--primary-color)) 50%, transparent 50%);
+#exercise-card .ex-square-btn.state-half {
+background: linear-gradient(135deg, var(--ex-c, var(--primary-color)) 50%, transparent 50%);
 }
-#exercise-card .ex-circle-btn.state-full {
+#exercise-card .ex-square-btn.state-full {
 background-color: var(--ex-c, var(--primary-color));
 }
-#exercise-card .ex-circle-btn.is-long-pressing {
-transform: scale(0.76);
-opacity: 0.6;
-}
-#exercise-card .ex-add-circle-btn {
+#exercise-card .ex-add-square-btn {
 width: 24px;
 height: 24px;
 padding: 0;
-border-radius: 50%;
+border-radius: 4px;
 border: 1.5px dashed var(--input-border);
 background-color: transparent;
 color: var(--subtext-color);
@@ -509,19 +648,39 @@ cursor: pointer;
 flex-shrink: 0;
 transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
-#exercise-card .ex-add-circle-btn:hover {
+#exercise-card .ex-add-square-btn:hover {
 border-color: var(--primary-color);
 color: var(--primary-color);
 background-color: var(--card-bg);
 }
+@media (max-width: 480px) {
+.ex-row {
+gap: 6px;
+padding: 8px;
+}
+#exercise-card .ex-title-input {
+width: 84px;
+min-width: 72px;
+font-size: 0.84rem;
+padding: 4px 6px;
+}
+.ex-squares-wrap {
+gap: 4px;
+}
+#exercise-card .ex-square-btn,
+#exercise-card .ex-add-square-btn {
+width: 22px;
+height: 22px;
+}
+}
 #exercise-card .ex-row-del-btn {
-width: 20px;
-height: 20px;
+width: 22px;
+height: 22px;
 padding: 0;
 border: none;
 background: transparent;
 color: #adb5bd;
-font-size: 0.95rem;
+font-size: 1rem;
 line-height: 1;
 cursor: pointer;
 flex-shrink: 0;
@@ -534,28 +693,6 @@ transition: color 0.15s ease, background-color 0.15s ease;
 #exercise-card .ex-row-del-btn:hover {
 color: #e03131;
 background-color: rgba(224, 49, 49, 0.1);
-}
-.ex-add-row-wrap {
-display: flex;
-justify-content: center;
-margin-top: 10px;
-}
-#exercise-card .ex-add-row-btn {
-width: auto;
-padding: 5px 14px;
-font-size: 0.8rem;
-font-weight: 600;
-color: var(--subtext-color);
-background-color: transparent;
-border: 1px dashed var(--input-border);
-border-radius: 999px;
-cursor: pointer;
-transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-#exercise-card .ex-add-row-btn:hover {
-border-color: var(--primary-color);
-color: var(--primary-color);
-background-color: var(--item-bg);
 }
 .ex-bottom-nav {
 display: flex;
@@ -644,6 +781,7 @@ display: grid;
 grid-template-columns: repeat(7, minmax(0, 1fr));
 gap: 4px;
 width: 100%;
+padding: 2px;
 margin-bottom: 8px;
 }
 .ex-cal-weekday {
@@ -690,7 +828,10 @@ box-shadow: 0 0 0 1px var(--primary-color);
 font-weight: 800;
 }
 .ex-cal-cell.is-selected {
-box-shadow: inset 0 0 0 2px var(--text-color);
+box-shadow: inset 0 0 0 2px currentColor;
+}
+.ex-cal-cell.is-today.is-selected {
+box-shadow: 0 0 0 1px var(--primary-color), inset 0 0 0 2px currentColor;
 }
 .ex-cal-cell.is-exercised.is-mono {
 background-color: #495057;
@@ -744,7 +885,9 @@ font-size: 0.84rem;
 display: flex;
 align-items: center;
 gap: 6px;
+flex: 0 1 auto;
 min-width: 0;
+max-width: 45%;
 }
 .ex-detail-name {
 font-weight: 600;
@@ -756,27 +899,30 @@ text-overflow: ellipsis;
 .ex-detail-right {
 display: flex;
 align-items: center;
+justify-content: flex-end;
 gap: 8px;
-flex-shrink: 0;
+flex: 1 1 auto;
+min-width: 0;
 }
-.ex-mini-circles {
+.ex-mini-squares {
 display: flex;
 align-items: center;
 gap: 3px;
 flex-wrap: wrap;
 justify-content: flex-end;
+min-width: 0;
 }
-.ex-mini-circle {
+.ex-mini-square {
 width: 11px;
 height: 11px;
-border-radius: 50%;
+border-radius: 2px;
 border: 1.5px solid var(--ex-c, var(--primary-color));
 display: inline-block;
 }
-.ex-mini-circle.state-half {
-background: linear-gradient(90deg, var(--ex-c, var(--primary-color)) 50%, transparent 50%);
+.ex-mini-square.state-half {
+background: linear-gradient(135deg, var(--ex-c, var(--primary-color)) 50%, transparent 50%);
 }
-.ex-mini-circle.state-full {
+.ex-mini-square.state-full {
 background-color: var(--ex-c, var(--primary-color));
 }
 .ex-detail-score {
@@ -786,6 +932,7 @@ color: var(--subtext-color);
 font-variant-numeric: tabular-nums;
 min-width: 34px;
 text-align: right;
+flex-shrink: 0;
 }
 
 /* PAGE 3: 운동 설정 */
@@ -811,6 +958,11 @@ color: var(--text-color);
 display: flex;
 gap: 8px;
 }
+.ex-rule-toggle-group {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 8px;
+}
 #exercise-card .ex-mode-btn {
 flex: 1;
 padding: 8px 10px;
@@ -822,6 +974,11 @@ background: var(--card-bg);
 color: var(--subtext-color);
 cursor: pointer;
 transition: all 0.15s ease;
+}
+#exercise-card .ex-rule-btn {
+padding: 8px 6px;
+font-size: 0.8rem;
+word-break: keep-all;
 }
 #exercise-card .ex-mode-btn.active {
 border-color: var(--primary-color);
@@ -1741,13 +1898,33 @@ gap: 8px;
 
 <!-- PAGE 1: 오늘 운동 체크 -->
 <div id="ex-page-1" class="ex-page-view active-page">
-<div id="ex-rows-container" class="ex-rows-container"></div>
-
-<div class="ex-add-row-wrap">
-<button type="button" id="ex-add-row-btn" class="ex-add-row-btn">+ 운동 추가</button>
+<div class="ex-weekly-header-wrap">
+<div id="ex-weekly-cal-box" class="ex-weekly-cal-box">
+<div id="ex-weekly-cal-grid" class="ex-weekly-cal-grid"></div>
+<div class="ex-weekly-complete-overlay" aria-live="polite">
+<span class="ex-weekly-complete-text">이번주 운동을 완료했습니다!</span>
+</div>
+</div>
+<div class="ex-goal-row">
+<span>일주일에</span>
+<select id="ex-weekly-goal-select" class="ex-goal-select" aria-label="주간 운동 목표 횟수">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+<option value="7">7</option>
+</select>
+<span>번 운동</span>
+</div>
 </div>
 
+<div id="ex-rows-container" class="ex-rows-container"></div>
+
 <div class="ex-bottom-nav">
+<button type="button" id="ex-add-row-btn" class="ex-text-nav-btn">운동 추가</button>
+<span class="ex-bottom-divider">|</span>
 <button type="button" id="ex-go-calendar-btn" class="ex-text-nav-btn">달력</button>
 <span class="ex-bottom-divider">|</span>
 <button type="button" id="ex-go-settings-btn" class="ex-text-nav-btn">설정</button>
@@ -1793,8 +1970,18 @@ gap: 8px;
 </div>
 
 <div class="ex-settings-block">
-<div class="ex-settings-label">운동별 동그라미 색상</div>
+<div class="ex-settings-label">운동별 사각형 색상</div>
 <div id="ex-color-settings-list" class="ex-color-settings-list"></div>
+</div>
+
+<div class="ex-settings-block">
+<div class="ex-settings-label">운동 완료 기준</div>
+<div class="ex-rule-toggle-group">
+<button type="button" class="ex-mode-btn ex-rule-btn" data-rule="all">모든 운동 완료시</button>
+<button type="button" class="ex-mode-btn ex-rule-btn" data-rule="min1">최소 1개 운동 완료시</button>
+<button type="button" class="ex-mode-btn ex-rule-btn" data-rule="min2">최소 2개 운동 완료시</button>
+<button type="button" class="ex-mode-btn ex-rule-btn" data-rule="min3">최소 3개 운동 완료시</button>
+</div>
 </div>
 </div>
 
@@ -2135,7 +2322,7 @@ class="tactile-btn wc-primary-action"
 <div id="ex-day-color-swatches" class="ex-color-swatches"></div>
 <div style="display: flex; align-items: center; gap: 8px;">
 <input type="color" id="ex-day-color-picker" class="color-preview" value="#FF8787" style="width: 36px; height: 36px; flex-shrink: 0;">
-<input type="text" id="ex-day-color-hex" maxlength="7" placeholder="#FF8787" style="flex: 1; padding: 7px 8px; font-size: 0.84rem; font-family: monospace; text-transform: uppercase;">
+<input type="text" id="ex-day-color-hex" maxlength="7" placeholder="#FF8787" style="flex: 1; min-width: 0; padding: 7px 8px; font-size: 0.84rem; font-family: monospace; text-transform: uppercase;">
 <button type="button" id="ex-day-color-apply-btn" class="btn-primary" style="width: auto; padding: 7px 12px; font-size: 0.82rem; white-space: nowrap;">적용</button>
 </div>
 <div style="display: flex; gap: 8px;">
@@ -2627,7 +2814,7 @@ releaseUp();
 }
 
 /********************************************************************
-* 운동 (Exercise Tracker) 상태, 동그라미 체크, 달력, 설정 및 동기화 연동
+* 운동 (Exercise Tracker) 상태, 사각형 체크, 동적 주간 달력, 전체 달력, 설정 및 동기화 연동
 ********************************************************************/
 const EX_CIRCLE_COLORS = [
 '#513D86', '#E76F51', '#228BE6', '#40C057', '#F5A623',
@@ -2639,26 +2826,13 @@ const EX_CAL_RANDOM_PALETTE = [
 '#748FFC', '#9775FA', '#DA77F2', '#F783AC', '#A9E34B', '#66D9E8'
 ];
 
+const EX_WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
+
 function exGetDefaultItems() {
 return [
 { id: 'ex_default_1', name: '', count: 5, color: '#513D86', order: 0, deleted: false }
 ];
 }
-
-const exState = {
-items: exGetDefaultItems(),
-logs: {},
-settings: {
-calColorMode: 'random'
-},
-calYear: new Date().getFullYear(),
-calMonth: new Date().getMonth(),
-selectedDateStr: '',
-colorModalDateStr: null
-};
-
-let exInitialized = false;
-let exLastKnownDateStr = '';
 
 function exFormatDateStr(d) {
 const y = d.getFullYear();
@@ -2667,9 +2841,70 @@ const day = String(d.getDate()).padStart(2, '0');
 return `${y}-${m}-${day}`;
 }
 
+function exParseDateStr(dateStr) {
+if (!dateStr || typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+const [y, m, d] = dateStr.split('-').map(Number);
+return new Date(y, m - 1, d);
+}
+
+function exAddDays(dateStr, offsetDays) {
+const d = exParseDateStr(dateStr);
+if (!d) return exGetTodayStr();
+d.setDate(d.getDate() + offsetDays);
+return exFormatDateStr(d);
+}
+
 function exGetTodayStr() {
 return exFormatDateStr(new Date());
 }
+
+function exGetMondayStr(baseDate = new Date()) {
+const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+const dow = d.getDay();
+const diffToMon = dow === 0 ? -6 : 1 - dow;
+d.setDate(d.getDate() + diffToMon);
+return exFormatDateStr(d);
+}
+
+function exGetDefaultSettings() {
+return {
+calColorMode: 'random',
+weeklyGoal: 2,
+completionRule: 'all',
+weekStart: exGetMondayStr(new Date()),
+prevWeekStart: '',
+weekStartTriggerDate: ''
+};
+}
+
+function exNormalizeSettings(raw) {
+const def = exGetDefaultSettings();
+if (!raw || typeof raw !== 'object') return def;
+const goalNum = Math.min(7, Math.max(1, Math.floor(Number(raw.weeklyGoal) || 2)));
+const validDate = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s : '';
+const validRules = ['all', 'min1', 'min2', 'min3'];
+return {
+calColorMode: raw.calColorMode === 'mono' ? 'mono' : 'random',
+weeklyGoal: goalNum,
+completionRule: validRules.includes(raw.completionRule) ? raw.completionRule : 'all',
+weekStart: validDate(raw.weekStart) || def.weekStart,
+prevWeekStart: validDate(raw.prevWeekStart),
+weekStartTriggerDate: validDate(raw.weekStartTriggerDate)
+};
+}
+
+const exState = {
+items: exGetDefaultItems(),
+logs: {},
+settings: exGetDefaultSettings(),
+calYear: new Date().getFullYear(),
+calMonth: new Date().getMonth(),
+selectedDateStr: '',
+colorModalDateStr: null
+};
+
+let exInitialized = false;
+let exLastKnownDateStr = '';
 
 function exPickRandomDayColor(excludeColor = '') {
 const pool = EX_CAL_RANDOM_PALETTE.filter(c => c.toUpperCase() !== String(excludeColor || '').toUpperCase());
@@ -2721,26 +2956,27 @@ circles
 };
 });
 }
+let completed;
+if (typeof raw.completed === 'boolean') {
+completed = raw.completed;
+} else {
+const validList = Object.values(cleanItems).filter(it => Array.isArray(it.circles) && it.circles.length > 0);
+completed = validList.length > 0 && validList.every(it => it.circles.every(v => v === 2));
+}
 return {
 dateStr: String(dateStr || raw.dateStr || ''),
 color: normalizeHexColor(raw.color) || '',
 colorCustom: Boolean(raw.colorCustom),
+completed,
 items: cleanItems
 };
 }
 
 function exEnsureActiveItemExists() {
-const active = (exState.items || []).filter(it => it && !it.deleted);
-if (active.length === 0) {
-const fallback = {
-id: 'ex_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-name: '',
-count: 5,
-color: '#513D86',
-order: (exState.items || []).length,
-deleted: false
-};
-exState.items.push(fallback);
+if (!Array.isArray(exState.items)) {
+exState.items = exGetDefaultItems();
+} else if (exState.items.length === 0) {
+exState.items = exGetDefaultItems();
 }
 exState.items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
@@ -2770,6 +3006,121 @@ return (v === 1 || v === 2) ? v : 0;
 });
 }
 
+function exEvaluateTodayCompleted() {
+const active = exGetActiveItems().filter(it => (Number(it.count) || 0) > 0);
+if (active.length === 0) return false;
+const completedCount = active.filter((exItem) => {
+const squares = exGetTodayCirclesFor(exItem);
+return squares.length > 0 && squares.every(v => v === 2);
+}).length;
+const rule = (exState.settings && exState.settings.completionRule) || 'all';
+if (rule === 'min1') return completedCount >= 1;
+if (rule === 'min2') return completedCount >= 2;
+if (rule === 'min3') return completedCount >= 3;
+return completedCount === active.length;
+}
+
+function exIsDayCompleted(dateStr) {
+const todayStr = exGetTodayStr();
+if (dateStr === todayStr) {
+return exEvaluateTodayCompleted();
+}
+const log = exState.logs[dateStr];
+if (!log) return false;
+if (typeof log.completed === 'boolean') return log.completed;
+const validList = Object.values(log.items || {}).filter(it => Array.isArray(it.circles) && it.circles.length > 0);
+return validList.length > 0 && validList.every(it => it.circles.every(v => v === 2));
+}
+
+function exGetWeekDatesFrom(startDateStr) {
+const validStart = exParseDateStr(startDateStr) ? startDateStr : exGetMondayStr(new Date());
+const list = [];
+for (let i = 0; i < 7; i++) {
+list.push(exAddDays(validStart, i));
+}
+return list;
+}
+
+function exEnsureWeeklyWindow(allowSync = false) {
+const todayStr = exGetTodayStr();
+exState.settings = exNormalizeSettings(exState.settings);
+let startStr = exState.settings.weekStart;
+let changed = false;
+
+if (!exParseDateStr(startStr) || todayStr < startStr) {
+startStr = exGetMondayStr(new Date());
+exState.settings.weekStart = startStr;
+exState.settings.prevWeekStart = '';
+exState.settings.weekStartTriggerDate = '';
+changed = true;
+} else {
+let endStr = exAddDays(startStr, 6);
+if (todayStr > endStr) {
+while (todayStr > endStr) {
+startStr = exAddDays(startStr, 7);
+endStr = exAddDays(startStr, 6);
+}
+exState.settings.weekStart = startStr;
+exState.settings.prevWeekStart = '';
+exState.settings.weekStartTriggerDate = '';
+changed = true;
+}
+}
+
+if (changed && allowSync && !isApplyingRemoteSync && !isWipingInProgress && isAppInitialized) {
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
+saveData();
+}
+return changed;
+}
+
+function exUpdateTodayCompletionAndWeek() {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+exEnsureWeeklyWindow(false);
+
+const todayStr = exGetTodayStr();
+const isCompletedNow = exEvaluateTodayCompleted();
+let settingsChanged = false;
+
+if (exState.logs[todayStr]) {
+const log = exState.logs[todayStr];
+log.completed = isCompletedNow;
+if ((isCompletedNow || exHasExercisedOnDate(todayStr)) && !normalizeHexColor(log.color)) {
+log.color = exPickRandomDayColor();
+}
+markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
+}
+
+const goal = Math.min(7, Math.max(1, Number(exState.settings.weeklyGoal) || 2));
+const weekStart = exState.settings.weekStart;
+const weekDates = exGetWeekDatesFrom(weekStart);
+
+if (isCompletedNow) {
+const completedBeforeToday = weekDates.filter(d => d < todayStr && exIsDayCompleted(d)).length;
+if (todayStr > weekStart && completedBeforeToday >= goal) {
+exState.settings.prevWeekStart = weekStart;
+exState.settings.weekStartTriggerDate = todayStr;
+exState.settings.weekStart = todayStr;
+settingsChanged = true;
+}
+} else {
+if (
+exState.settings.weekStart === todayStr &&
+exState.settings.weekStartTriggerDate === todayStr &&
+exState.settings.prevWeekStart
+) {
+exState.settings.weekStart = exState.settings.prevWeekStart;
+exState.settings.prevWeekStart = '';
+exState.settings.weekStartTriggerDate = '';
+settingsChanged = true;
+}
+}
+
+if (settingsChanged) {
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
+}
+}
+
 function exSyncTodayLogEntryMeta(exItem) {
 const todayStr = exGetTodayStr();
 const log = exState.logs[todayStr];
@@ -2784,6 +3135,7 @@ entry.circles = Array.from({ length: nextCount }, (_, idx) => {
 const v = Number(prevCircles[idx]);
 return (v === 1 || v === 2) ? v : 0;
 });
+log.completed = exEvaluateTodayCompleted();
 markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
 }
 
@@ -2859,6 +3211,9 @@ el.addEventListener('pointerleave', cancelHandler);
 const exPage1El = document.getElementById('ex-page-1');
 const exPage2El = document.getElementById('ex-page-2');
 const exPage3El = document.getElementById('ex-page-3');
+const exWeeklyCalBoxEl = document.getElementById('ex-weekly-cal-box');
+const exWeeklyCalGridEl = document.getElementById('ex-weekly-cal-grid');
+const exWeeklyGoalSelectEl = document.getElementById('ex-weekly-goal-select');
 const exRowsContainerEl = document.getElementById('ex-rows-container');
 const exCalGridEl = document.getElementById('ex-cal-grid');
 const exCalMonthLabelEl = document.getElementById('ex-cal-month-label');
@@ -2892,7 +3247,7 @@ exRenderSettingsPage();
 }
 }
 
-function exHandleCircleTap(exId, circleIdx) {
+function exHandleSquareTap(exId, squareIdx) {
 if (isApplyingRemoteSync || isWipingInProgress) return;
 const exItem = exState.items.find(it => it && it.id === exId && !it.deleted);
 if (!exItem) return;
@@ -2903,58 +3258,72 @@ exState.logs[todayStr] = {
 dateStr: todayStr,
 color: exPickRandomDayColor(),
 colorCustom: false,
+completed: false,
 items: {}
 };
 }
 const log = exState.logs[todayStr];
 if (!log.items) log.items = {};
 
-const circles = exGetTodayCirclesFor(exItem);
-if (circleIdx < 0 || circleIdx >= circles.length) return;
+const squares = exGetTodayCirclesFor(exItem);
+if (squareIdx < 0 || squareIdx >= squares.length) return;
 
-// 비어있음(0) -> 절반(1) -> 전체(2) -> 비어있음(0)
-circles[circleIdx] = (circles[circleIdx] + 1) % 3;
+// 비어있음(0) -> 대각선 절반(1) -> 전체(2) -> 비어있음(0)
+squares[squareIdx] = (squares[squareIdx] + 1) % 3;
 
 log.items[exItem.id] = {
 name: exItem.name || '',
 color: exItem.color || '#513D86',
-count: circles.length,
-circles
+count: squares.length,
+circles: squares
 };
 
-if (exHasExercisedOnDate(todayStr) && !normalizeHexColor(log.color)) {
-log.color = exPickRandomDayColor();
-}
-
-playTactileSound(circles[circleIdx] === 0 ? 'down' : 'up');
-markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
+playTactileSound(squares[squareIdx] === 0 ? 'down' : 'up');
+exUpdateTodayCompletionAndWeek();
 saveData();
 exRenderPage1();
 }
 
-function exHandleCircleLongPress(exId, circleIdx) {
+function exHandleRowXClick(exId) {
 if (isApplyingRemoteSync || isWipingInProgress) return;
 const exItem = exState.items.find(it => it && it.id === exId && !it.deleted);
-if (!exItem || exItem.count <= 0) return;
+if (!exItem) return;
 
+const currentCount = Math.max(0, Number(exItem.count) || 0);
 const todayStr = exGetTodayStr();
+
+if (currentCount <= 1) {
+saveSnapshotToVault(`운동 '${exItem.name || '항목'}' 삭제 전 백업`);
+exItem.count = 0;
+exItem.deleted = true;
+const log = exState.logs[todayStr];
+if (log && log.items && log.items[exItem.id]) {
+delete log.items[exItem.id];
+}
+playTactileSound('down');
+markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: true });
+exUpdateTodayCompletionAndWeek();
+saveData();
+exRenderPage1();
+return;
+}
+
+const nextCount = currentCount - 1;
+exItem.count = nextCount;
 const log = exState.logs[todayStr];
 if (log && log.items && log.items[exItem.id] && Array.isArray(log.items[exItem.id].circles)) {
 const arr = exGetTodayCirclesFor(exItem);
-arr.splice(circleIdx, 1);
 log.items[exItem.id].circles = arr;
 log.items[exItem.id].count = arr.length;
-markUpdatedAndSync(`ex_log:${todayStr}`, exNormalizeLog(todayStr, log), { isEdit: true, explicitEmpty: false });
 }
-
-exItem.count = Math.max(0, (Number(exItem.count) || 0) - 1);
 playTactileSound('down');
 markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
+exUpdateTodayCompletionAndWeek();
 saveData();
 exRenderPage1();
 }
 
-function exHandleAddCircle(exId) {
+function exHandleAddSquare(exId) {
 if (isApplyingRemoteSync || isWipingInProgress) return;
 const exItem = exState.items.find(it => it && it.id === exId && !it.deleted);
 if (!exItem) return;
@@ -2964,6 +3333,7 @@ exItem.count = (Number(exItem.count) || 0) + 1;
 playTactileSound('up');
 exSyncTodayLogEntryMeta(exItem);
 markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
+exUpdateTodayCompletionAndWeek();
 saveData();
 exRenderPage1();
 }
@@ -2983,6 +3353,7 @@ deleted: false
 exState.items.push(newItem);
 playTactileSound('up');
 markUpdatedAndSync(`ex_item:${newItem.id}`, exNormalizeItem(newItem), { isEdit: true, explicitEmpty: false });
+exUpdateTodayCompletionAndWeek();
 saveData();
 exRenderPage1();
 
@@ -2992,23 +3363,64 @@ if (inp) inp.focus();
 }, 20);
 }
 
-function exDeleteExerciseRow(exId) {
-if (isApplyingRemoteSync || isWipingInProgress) return;
-const active = exGetActiveItems();
-if (active.length <= 1) return;
-const target = exState.items.find(it => it && it.id === exId);
-if (!target) return;
+function exRenderWeeklyCalendar() {
+if (!exWeeklyCalBoxEl || !exWeeklyCalGridEl) return;
+exEnsureWeeklyWindow(true);
 
-saveSnapshotToVault(`운동 '${target.name || '항목'}' 삭제 전 백업`);
-target.deleted = true;
-markUpdatedAndSync(`ex_item:${target.id}`, exNormalizeItem(target), { isEdit: true, explicitEmpty: true });
-saveData();
-exRenderPage1();
+const todayStr = exGetTodayStr();
+const weekDates = exGetWeekDatesFrom(exState.settings.weekStart);
+const goal = Math.min(7, Math.max(1, Number(exState.settings.weeklyGoal) || 2));
+const isMono = exState.settings.calColorMode === 'mono';
+
+if (exWeeklyGoalSelectEl && String(exWeeklyGoalSelectEl.value) !== String(goal)) {
+exWeeklyGoalSelectEl.value = String(goal);
+}
+
+exWeeklyCalGridEl.innerHTML = '';
+let completedCount = 0;
+
+weekDates.forEach((dateStr) => {
+const d = exParseDateStr(dateStr);
+const dow = d ? d.getDay() : 1;
+const dayNum = d ? d.getDate() : '';
+const isCompleted = exIsDayCompleted(dateStr);
+if (isCompleted) completedCount++;
+
+const cell = document.createElement('div');
+cell.className = 'ex-weekly-cal-cell';
+if (dateStr === todayStr) cell.classList.add('is-today');
+
+if (isCompleted) {
+cell.classList.add('is-completed-day');
+if (isMono) {
+cell.classList.add('is-mono');
+} else {
+const log = exState.logs[dateStr];
+const dayColor = (log && normalizeHexColor(log.color)) ? log.color : '#513D86';
+cell.style.backgroundColor = dayColor;
+cell.style.color = exGetContrastTextColor(dayColor);
+}
+}
+
+const dowEl = document.createElement('span');
+dowEl.className = 'ex-weekly-cal-dow' + (dow === 0 ? ' sun' : '');
+dowEl.textContent = EX_WEEKDAY_LABELS[dow];
+
+const numEl = document.createElement('span');
+numEl.className = 'ex-weekly-cal-num';
+numEl.textContent = String(dayNum);
+
+cell.appendChild(dowEl);
+cell.appendChild(numEl);
+exWeeklyCalGridEl.appendChild(cell);
+});
+
+exWeeklyCalBoxEl.classList.toggle('is-completed', completedCount >= goal);
 }
 
 function exRenderPage1() {
+exRenderWeeklyCalendar();
 if (!exRowsContainerEl) return;
-exEnsureActiveItemExists();
 
 const act = document.activeElement;
 const focusedExId = (act && act.classList && act.classList.contains('ex-title-input')) ? act.dataset.exId : null;
@@ -3023,6 +3435,14 @@ savedSelEnd = act.selectionEnd;
 
 const activeItems = exGetActiveItems();
 exRowsContainerEl.innerHTML = '';
+
+if (activeItems.length === 0) {
+const emptyDiv = document.createElement('div');
+emptyDiv.className = 'empty-msg';
+emptyDiv.textContent = '등록된 운동이 없습니다. 아래에서 운동을 추가해보세요.';
+exRowsContainerEl.appendChild(emptyDiv);
+return;
+}
 
 activeItems.forEach((exItem) => {
 const row = document.createElement('div');
@@ -3045,47 +3465,42 @@ saveData();
 });
 row.appendChild(titleInp);
 
-const circlesWrap = document.createElement('div');
-circlesWrap.className = 'ex-circles-wrap';
-const circles = exGetTodayCirclesFor(exItem);
+const squaresWrap = document.createElement('div');
+squaresWrap.className = 'ex-squares-wrap';
+const squares = exGetTodayCirclesFor(exItem);
 
-circles.forEach((stateVal, cIdx) => {
-const cBtn = document.createElement('button');
-cBtn.type = 'button';
-cBtn.className = 'ex-circle-btn' + (stateVal === 1 ? ' state-half' : (stateVal === 2 ? ' state-full' : ''));
-cBtn.style.setProperty('--ex-c', exItem.color || '#513D86');
-cBtn.setAttribute('aria-label', `${exItem.name || '운동'} ${cIdx + 1}번 동그라미`);
-cBtn.title = '짧게 누르면 절반씩 채우기 · 길게 누르면 삭제';
-
-exBindTapAndLongPress(
-cBtn,
-() => exHandleCircleTap(exItem.id, cIdx),
-() => exHandleCircleLongPress(exItem.id, cIdx)
-);
-circlesWrap.appendChild(cBtn);
+squares.forEach((stateVal, sIdx) => {
+const sBtn = document.createElement('button');
+sBtn.type = 'button';
+sBtn.className = 'ex-square-btn' + (stateVal === 1 ? ' state-half' : (stateVal === 2 ? ' state-full' : ''));
+sBtn.style.setProperty('--ex-c', exItem.color || '#513D86');
+sBtn.setAttribute('aria-label', `${exItem.name || '운동'} ${sIdx + 1}번 칸`);
+sBtn.title = '누르면 절반(대각선) · 전체 채우기';
+sBtn.addEventListener('click', () => exHandleSquareTap(exItem.id, sIdx));
+squaresWrap.appendChild(sBtn);
 });
 
-const addCircleBtn = document.createElement('button');
-addCircleBtn.type = 'button';
-addCircleBtn.className = 'ex-add-circle-btn';
-addCircleBtn.textContent = '+';
-addCircleBtn.title = '동그라미 추가';
-addCircleBtn.setAttribute('aria-label', '동그라미 추가');
-addCircleBtn.addEventListener('click', () => exHandleAddCircle(exItem.id));
-circlesWrap.appendChild(addCircleBtn);
+if (squares.length < 20) {
+const addSquareBtn = document.createElement('button');
+addSquareBtn.type = 'button';
+addSquareBtn.className = 'ex-add-square-btn';
+addSquareBtn.textContent = '+';
+addSquareBtn.title = '칸 추가';
+addSquareBtn.setAttribute('aria-label', '칸 추가');
+addSquareBtn.addEventListener('click', () => exHandleAddSquare(exItem.id));
+squaresWrap.appendChild(addSquareBtn);
+}
 
-row.appendChild(circlesWrap);
+row.appendChild(squaresWrap);
 
-if (activeItems.length > 1) {
 const delBtn = document.createElement('button');
 delBtn.type = 'button';
 delBtn.className = 'ex-row-del-btn';
 delBtn.textContent = '×';
-delBtn.title = '운동 항목 삭제';
-delBtn.setAttribute('aria-label', '운동 항목 삭제');
-delBtn.addEventListener('click', () => exDeleteExerciseRow(exItem.id));
+delBtn.title = (Number(exItem.count) || 0) <= 1 ? '마지막 칸 및 운동 삭제' : '칸 하나 삭제';
+delBtn.setAttribute('aria-label', '칸 하나 삭제');
+delBtn.addEventListener('click', () => exHandleRowXClick(exItem.id));
 row.appendChild(delBtn);
-}
 
 exRowsContainerEl.appendChild(row);
 });
@@ -3251,12 +3666,12 @@ const right = document.createElement('div');
 right.className = 'ex-detail-right';
 
 const miniWrap = document.createElement('div');
-miniWrap.className = 'ex-mini-circles';
+miniWrap.className = 'ex-mini-squares';
 ent.circles.forEach((v) => {
-const dot = document.createElement('span');
-dot.className = 'ex-mini-circle' + (v === 1 ? ' state-half' : (v === 2 ? ' state-full' : ''));
-dot.style.setProperty('--ex-c', ent.color);
-miniWrap.appendChild(dot);
+const sq = document.createElement('span');
+sq.className = 'ex-mini-square' + (v === 1 ? ' state-half' : (v === 2 ? ' state-full' : ''));
+sq.style.setProperty('--ex-c', ent.color);
+miniWrap.appendChild(sq);
 });
 
 const scoreEl = document.createElement('span');
@@ -3273,12 +3688,15 @@ list.appendChild(row);
 exDayDetailEl.appendChild(list);
 }
 
+let exDayColorModalOpenedAt = 0;
+
 function exOpenDayColorModal(dateStr) {
 if (!exDayColorModalEl) return;
 const log = exState.logs[dateStr];
 if (!log) return;
 
 exState.colorModalDateStr = dateStr;
+exDayColorModalOpenedAt = Date.now();
 const [y, m, d] = dateStr.split('-').map(Number);
 if (exDayColorTitleEl) exDayColorTitleEl.textContent = `${y}년 ${m}월 ${d}일 색상 변경`;
 
@@ -3295,6 +3713,7 @@ btn.className = 'ex-swatch-btn' + (hex.toUpperCase() === curColor.toUpperCase() 
 btn.style.backgroundColor = hex;
 btn.setAttribute('aria-label', hex);
 btn.addEventListener('click', () => {
+if (Date.now() - exDayColorModalOpenedAt < 350) return;
 exApplyDayColor(dateStr, hex);
 });
 exDayColorSwatchesEl.appendChild(btn);
@@ -3304,7 +3723,8 @@ exDayColorSwatchesEl.appendChild(btn);
 exDayColorModalEl.style.display = 'flex';
 }
 
-window.exCloseDayColorModal = function() {
+window.exCloseDayColorModal = function(force = false) {
+if (!force && Date.now() - exDayColorModalOpenedAt < 350) return;
 exState.colorModalDateStr = null;
 if (exDayColorModalEl) exDayColorModalEl.style.display = 'none';
 };
@@ -3324,8 +3744,9 @@ markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, 
 }
 markUpdatedAndSync(`ex_log:${dateStr}`, exNormalizeLog(dateStr, log), { isEdit: true, explicitEmpty: false });
 saveData();
-exCloseDayColorModal();
+exCloseDayColorModal(true);
 exRenderCalendar();
+exRenderWeeklyCalendar();
 }
 
 function exRenderSettingsPage() {
@@ -3333,10 +3754,22 @@ const isMono = exState.settings && exState.settings.calColorMode === 'mono';
 if (exModeRandomBtn) exModeRandomBtn.classList.toggle('active', !isMono);
 if (exModeMonoBtn) exModeMonoBtn.classList.toggle('active', isMono);
 
+const curRule = (exState.settings && exState.settings.completionRule) || 'all';
+document.querySelectorAll('#exercise-card .ex-rule-btn').forEach((btn) => {
+btn.classList.toggle('active', btn.dataset.rule === curRule);
+});
+
 if (!exColorSettingsListEl) return;
-exEnsureActiveItemExists();
 const activeItems = exGetActiveItems();
 exColorSettingsListEl.innerHTML = '';
+
+if (activeItems.length === 0) {
+const empty = document.createElement('div');
+empty.className = 'empty-msg';
+empty.textContent = '등록된 운동이 없습니다.';
+exColorSettingsListEl.appendChild(empty);
+return;
+}
 
 activeItems.forEach((exItem, idx) => {
 const row = document.createElement('div');
@@ -3357,6 +3790,18 @@ hexInp.className = 'ex-color-hex-input';
 hexInp.maxLength = 7;
 hexInp.value = picker.value.toUpperCase();
 
+let colorSyncTimer = null;
+const flushColorSync = () => {
+if (colorSyncTimer) {
+clearTimeout(colorSyncTimer);
+colorSyncTimer = null;
+}
+if (isApplyingRemoteSync || isWipingInProgress) return;
+exSyncTodayLogEntryMeta(exItem);
+markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
+saveData();
+};
+
 const commitColor = (hexVal, syncNow) => {
 if (isApplyingRemoteSync || isWipingInProgress) return;
 const valid = normalizeHexColor(hexVal);
@@ -3364,10 +3809,11 @@ if (!valid) return;
 exItem.color = valid;
 picker.value = valid;
 if (document.activeElement !== hexInp) hexInp.value = valid;
-exSyncTodayLogEntryMeta(exItem);
 if (syncNow) {
-markUpdatedAndSync(`ex_item:${exItem.id}`, exNormalizeItem(exItem), { isEdit: true, explicitEmpty: false });
-saveData();
+flushColorSync();
+} else {
+if (colorSyncTimer) clearTimeout(colorSyncTimer);
+colorSyncTimer = setTimeout(flushColorSync, 250);
 }
 };
 
@@ -3398,7 +3844,8 @@ exColorSettingsListEl.appendChild(row);
 
 function exRefreshDateIfChanged() {
 const curDateStr = exGetTodayStr();
-if (curDateStr !== exLastKnownDateStr) {
+const windowChanged = exEnsureWeeklyWindow(true);
+if (curDateStr !== exLastKnownDateStr || windowChanged) {
 const prev = exLastKnownDateStr;
 exLastKnownDateStr = curDateStr;
 if (exState.selectedDateStr === prev) {
@@ -3460,37 +3907,39 @@ exState.logs = cleanLogs;
 }
 
 if (idbSettings && typeof idbSettings === 'object') {
-exState.settings.calColorMode = idbSettings.calColorMode === 'mono' ? 'mono' : 'random';
+exState.settings = exNormalizeSettings(idbSettings);
 } else {
 let fbSet = null;
 try { fbSet = localStorage.getItem('study_ex_settings'); } catch (_) {}
 if (fbSet) {
 const parsedSet = JSON.parse(fbSet);
 if (parsedSet && typeof parsedSet === 'object') {
-exState.settings.calColorMode = parsedSet.calColorMode === 'mono' ? 'mono' : 'random';
+exState.settings = exNormalizeSettings(parsedSet);
 }
 }
 }
 } catch (_) {}
 
 exEnsureActiveItemExists();
+exEnsureWeeklyWindow(false);
 }
 
 function exOnSectionOpen() {
+exEnsureWeeklyWindow(true);
 exShowPage(1);
 }
 
 function exOnSectionClose() {
-exCloseDayColorModal();
+exCloseDayColorModal(true);
 if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ex-title-input')) {
 document.activeElement.blur();
 }
-exShowPage(1);
 }
 
 function exInit() {
 exState.selectedDateStr = exGetTodayStr();
 exLastKnownDateStr = exState.selectedDateStr;
+exEnsureWeeklyWindow(false);
 
 if (!exInitialized) {
 exInitialized = true;
@@ -3504,6 +3953,21 @@ const calPrevBtn = document.getElementById('ex-cal-prev-btn');
 const calNextBtn = document.getElementById('ex-cal-next-btn');
 const applyDayColorBtn = document.getElementById('ex-day-color-apply-btn');
 const randomDayColorBtn = document.getElementById('ex-day-color-random-btn');
+
+if (exWeeklyGoalSelectEl) {
+exWeeklyGoalSelectEl.addEventListener('change', (e) => {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const nextGoal = Math.min(7, Math.max(1, parseInt(e.target.value, 10) || 2));
+exState.settings.weeklyGoal = nextGoal;
+if (exState.settings.weekStart === exGetTodayStr() && exState.settings.weekStartTriggerDate === exGetTodayStr()) {
+exState.settings.prevWeekStart = '';
+exState.settings.weekStartTriggerDate = '';
+}
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
+saveData();
+exRenderWeeklyCalendar();
+});
+}
 
 if (addRowBtn) addRowBtn.addEventListener('click', exAddExerciseRow);
 if (goCalBtn) goCalBtn.addEventListener('click', () => exShowPage(2));
@@ -3533,6 +3997,7 @@ exState.settings.calColorMode = 'random';
 markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
 saveData();
 exRenderSettingsPage();
+exRenderWeeklyCalendar();
 });
 }
 if (exModeMonoBtn) {
@@ -3542,8 +4007,23 @@ exState.settings.calColorMode = 'mono';
 markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
 saveData();
 exRenderSettingsPage();
+exRenderWeeklyCalendar();
 });
 }
+
+document.querySelectorAll('#exercise-card .ex-rule-btn').forEach((btn) => {
+btn.addEventListener('click', () => {
+if (isApplyingRemoteSync || isWipingInProgress) return;
+const nextRule = btn.dataset.rule;
+if (!['all', 'min1', 'min2', 'min3'].includes(nextRule)) return;
+exState.settings.completionRule = nextRule;
+exUpdateTodayCompletionAndWeek();
+markUpdatedAndSync('meta:ex_settings', { ...exState.settings }, { isEdit: true, explicitEmpty: false });
+saveData();
+exRenderSettingsPage();
+exRenderWeeklyCalendar();
+});
+});
 
 if (exDayColorPickerEl) {
 exDayColorPickerEl.addEventListener('input', (e) => {
@@ -5009,7 +5489,7 @@ recentColors: JSON.parse(JSON.stringify(recentColors || [])),
 swTargetTime: swTargetTimeInput ? swTargetTimeInput.value : '',
 exItems: JSON.parse(JSON.stringify(exState.items || [])),
 exLogs: JSON.parse(JSON.stringify(exState.logs || {})),
-exSettings: JSON.parse(JSON.stringify(exState.settings || { calColorMode: 'random' })),
+exSettings: JSON.parse(JSON.stringify(exState.settings || exGetDefaultSettings())),
 expenses: JSON.parse(JSON.stringify(ebState.expenses || [])),
 weeklyBudget: ebState.weeklyBudget
 };
@@ -5161,9 +5641,10 @@ if (norm) nextLogs[dt] = norm;
 exState.logs = nextLogs;
 }
 if (d.exSettings && typeof d.exSettings === 'object') {
-exState.settings.calColorMode = d.exSettings.calColorMode === 'mono' ? 'mono' : 'random';
+exState.settings = exNormalizeSettings(d.exSettings);
 }
 exEnsureActiveItemExists();
+exEnsureWeeklyWindow(false);
 
 if (Array.isArray(d.expenses)) {
 ebState.expenses = JSON.parse(JSON.stringify(d.expenses)).map(ebNormalizeExpenseItem).filter(Boolean);
@@ -7005,14 +7486,48 @@ const sb = getScrollBoxFor(activeTa);
 if (sb) sb._expectedScrollTop = null;
 }, { passive: true, capture: true });
 
+let firstLineEnterTa = null;
+let firstLineEnterAt = 0;
+
+function isEnterInputEvent(e) {
+return e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph' || (e.inputType === 'insertText' && e.data === '\n');
+}
+
+const TYPEWRITER_ENTER_SKIP_LINES = 4;
+
+function isWithinSkipLines(text) {
+return text.split('\n').length <= TYPEWRITER_ENTER_SKIP_LINES;
+}
+
+function isCaretOnFirstLine(ta) {
+const val = ta.value || '';
+const pos = ta.selectionStart || 0;
+return isWithinSkipLines(val.slice(0, pos));
+}
+
 ['beforeinput', 'compositionstart', 'input', 'keydown', 'keyup', 'click', 'mouseup', 'touchend', 'compositionupdate', 'compositionend'].forEach(function(ev) {
 document.addEventListener(ev, function(e) {
 if (activeTa && (e.target === activeTa || ev === 'mouseup' || ev === 'touchend')) {
-if (ev === 'beforeinput' || ev === 'compositionstart') {
+if (ev === 'beforeinput') {
+lastInputTime = Date.now();
+if (isEnterInputEvent(e)) {
+if (isCaretOnFirstLine(activeTa)) {
+firstLineEnterTa = activeTa;
+firstLineEnterAt = Date.now();
+} else {
+firstLineEnterTa = null;
+}
+} else if (e.inputType && e.inputType !== 'insertCompositionText') {
+firstLineEnterTa = null;
+}
+return;
+}
+if (ev === 'compositionstart') {
 lastInputTime = Date.now();
 return;
 }
 if (ev === 'mouseup') {
+firstLineEnterTa = null;
 touchStartY = null;
 touchMoved = false;
 snapshotCaretState(activeTa);
@@ -7020,6 +7535,7 @@ scheduleUpdate(false, false);
 return;
 }
 if (ev === 'touchend') {
+firstLineEnterTa = null;
 const wasTap = !touchMoved && e.target === activeTa;
 touchStartY = null;
 touchMoved = false;
@@ -7043,6 +7559,7 @@ scheduleUpdate(false, false);
 return;
 }
 if (ev === 'click') {
+firstLineEnterTa = null;
 snapshotCaretState(activeTa);
 typewriterPaused = false;
 typewriterAnchorY = null;
@@ -7051,6 +7568,7 @@ scheduleUpdate(false, false);
 return;
 }
 if ((ev === 'keydown' || ev === 'keyup') && NAV_KEYS[e.key]) {
+firstLineEnterTa = null;
 snapshotCaretState(activeTa);
 typewriterPaused = false;
 typewriterAnchorY = null;
@@ -7060,6 +7578,16 @@ return;
 }
 if (ev === 'keydown') {
 const k = String(e.key || '').toLowerCase();
+if (e.key === 'Enter' && !e.shiftKey) {
+if (isCaretOnFirstLine(activeTa)) {
+firstLineEnterTa = activeTa;
+firstLineEnterAt = Date.now();
+} else {
+firstLineEnterTa = null;
+}
+} else if (e.key !== 'Process' && e.key !== 'Unidentified' && e.keyCode !== 229) {
+firstLineEnterTa = null;
+}
 if ((!e.ctrlKey && !e.metaKey && !e.altKey) || k === 'v' || k === 'x' || k === 'z' || k === 'y') {
 lastInputTime = Date.now();
 }
@@ -7074,6 +7602,26 @@ return;
 if (ev === 'input' || ev === 'compositionupdate' || ev === 'compositionend') {
 lastInputTime = Date.now();
 snapshotCaretState(activeTa);
+}
+if (ev === 'input') {
+const curVal = activeTa.value || '';
+const curPos = activeTa.selectionStart || 0;
+const hadFirstLineEnter = (firstLineEnterTa === activeTa && (Date.now() - firstLineEnterAt < 600));
+const isFirstLineEnter = (
+(hadFirstLineEnter || isEnterInputEvent(e)) &&
+curPos > 0 &&
+curVal[curPos - 1] === '\n' &&
+isWithinSkipLines(curVal.slice(0, curPos - 1))
+);
+firstLineEnterTa = null;
+if (isFirstLineEnter) {
+typewriterPaused = false;
+typewriterAnchorY = null;
+needRecaptureAnchor = true;
+programmaticScrollUntil = Math.max(programmaticScrollUntil, Date.now() + 220);
+scheduleUpdate(false, false);
+return;
+}
 }
 const shouldScroll = (ev === 'input' || ev === 'compositionend');
 if (shouldScroll) {
@@ -9271,11 +9819,20 @@ localStateStore[lk] = makeSyncPacketEntry(lk, normLog, ts, true, false, null);
 });
 
 const exSetKey = 'meta:ex_settings';
-if (forceTimestampUpdate || (exState.settings && exState.settings.calColorMode !== 'random') || fieldTimestamps[exSetKey] || !isEmptyVC(fieldVectors[exSetKey])) {
+const normExSet = exNormalizeSettings(exState.settings);
+const isDefaultExSet = (
+normExSet.calColorMode === 'random' &&
+normExSet.weeklyGoal === 2 &&
+normExSet.completionRule === 'all' &&
+!normExSet.prevWeekStart &&
+!normExSet.weekStartTriggerDate &&
+normExSet.weekStart === exGetMondayStr(new Date())
+);
+if (forceTimestampUpdate || !isDefaultExSet || fieldTimestamps[exSetKey] || !isEmptyVC(fieldVectors[exSetKey])) {
 const ts = prepKey(exSetKey, 2);
 localStateStore[exSetKey] = makeSyncPacketEntry(
 exSetKey,
-{ calColorMode: (exState.settings && exState.settings.calColorMode === 'mono') ? 'mono' : 'random' },
+{ ...normExSet },
 ts,
 true,
 false,
@@ -9647,9 +10204,10 @@ anyDataChanged = true;
 localStateStore[key] = makeSyncPacketEntry(key, remVal, fieldTimestamps[key], true, remExplicitEmpty, null);
 } else if (key === 'meta:ex_settings') {
 if (remVal && typeof remVal === 'object') {
-const nextMode = remVal.calColorMode === 'mono' ? 'mono' : 'random';
-if (exState.settings.calColorMode !== nextMode) {
-exState.settings.calColorMode = nextMode;
+const nextSet = exNormalizeSettings(remVal);
+if (JSON.stringify(exState.settings) !== JSON.stringify(nextSet)) {
+exState.settings = nextSet;
+exEnsureWeeklyWindow(false);
 needRenderExercise = true;
 anyDataChanged = true;
 }
@@ -9720,6 +10278,7 @@ renderDiaryCalendar(currentDiaryViewDate.getFullYear(), currentDiaryViewDate.get
 }
 if (needRenderExercise) {
 exEnsureActiveItemExists();
+exEnsureWeeklyWindow(false);
 exRenderPage1();
 if (exPage2El && exPage2El.classList.contains('active-page')) {
 exRenderCalendar();
@@ -10063,7 +10622,7 @@ subjects = getDefaultSubjects();
 recentColors = [{ hex: '#513D86', name: '메인 보라' }, { hex: '#A2886E', name: '브라운' }];
 exState.items = exGetDefaultItems();
 exState.logs = {};
-exState.settings = { calColorMode: 'random' };
+exState.settings = exGetDefaultSettings();
 exCloseDayColorModal();
 ebState.expenses = [];
 ebState.weeklyBudget = null;
